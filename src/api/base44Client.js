@@ -1,14 +1,23 @@
-import { createClient } from '@base44/sdk';
-import { appParams } from '@/lib/app-params';
+// Versión sin Base44: la app funciona sin servidor ni inicio de sesión.
+// Los datos se guardan en este dispositivo (localStorage).
+const sinServidor = () => Promise.reject(new Error('Esta versión funciona sin cuentas de usuario.'));
 
-const { appId, token, functionsVersion, appBaseUrl } = appParams;
+export const base44 = {
+  auth: {
+    me: sinServidor,
+    isAuthenticated: () => Promise.resolve(false),
+    logout: () => {},
+    redirectToLogin: () => {},
+    setToken: () => {},
+    loginViaEmailPassword: sinServidor,
+    loginWithProvider: sinServidor,
+    register: sinServidor,
+    verifyOtp: sinServidor,
+    resendOtp: sinServidor,
+    resetPasswordRequest: sinServidor,
+    resetPassword: sinServidor,
+  },
+  mcp: { getConsentInfo: sinServidor, respondToConsent: sinServidor },
+};
 
-//Create a client with authentication required
-export const base44 = createClient({
-  appId,
-  token,
-  functionsVersion,
-  serverUrl: '',
-  requiresAuth: false,
-  appBaseUrl
-});
+export default base44;
