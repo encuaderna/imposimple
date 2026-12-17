@@ -2,6 +2,7 @@ import React from "react";
 import { AlertTriangle, AlertCircle, Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 const ICON_MAP = {
   AlertTriangle: AlertTriangle,
@@ -47,6 +48,7 @@ export default function ValidationWarnings({ issues = [] }) {
 
   const errorCount = issues.filter(i => i.type === "error").length;
   const warningCount = issues.filter(i => i.type === "warning").length;
+  const infoCount = issues.filter(i => i.type === "info").length;
 
   return (
     <div className="space-y-2">
@@ -56,21 +58,24 @@ export default function ValidationWarnings({ issues = [] }) {
         <div className="flex-1 text-xs font-medium text-muted-foreground">
           {errorCount > 0 && (
             <>
-              <span className="text-destructive font-semibold">{errorCount} error{errorCount !== 1 ? "es" : ""}</span>
+              <span className="text-destructive font-semibold">{errorCount === 1 ? t("1 error") : t("{n} errores", { n: errorCount })}</span>
               {warningCount > 0 && " · "}
             </>
           )}
           {warningCount > 0 && (
-            <span className="text-amber-600">{warningCount} advertencia{warningCount !== 1 ? "s" : ""}</span>
+            <span className="text-amber-700 dark:text-amber-300">{warningCount === 1 ? t("1 advertencia") : t("{n} advertencias", { n: warningCount })}</span>
+          )}
+          {errorCount === 0 && warningCount === 0 && infoCount > 0 && (
+            <span>{infoCount === 1 ? t("1 sugerencia") : t("{n} sugerencias", { n: infoCount })}</span>
           )}
         </div>
         {visibleIssues.length > 0 && (
           <Button
             variant="ghost"
             size="icon"
-            className="h-5 w-5 shrink-0"
+            className="h-11 w-11 shrink-0"
             onClick={() => setDismissed(new Set(issues.map((_, i) => i)))}
-            title="Descartar todos"
+            title={t("Descartar todos")}
           >
             <X className="w-3 h-3" />
           </Button>
@@ -101,14 +106,14 @@ export default function ValidationWarnings({ issues = [] }) {
                   </p>
                   <button
                     onClick={() => setDismissed(new Set([...dismissed, idx]))}
-                    className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
-                    aria-label="Descartar aviso"
+                    className="shrink-0 text-muted-foreground hover:text-foreground p-2 -m-2"
+                    aria-label={t("Descartar aviso")}
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
-                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
                   {issue.message}
                 </p>
 

@@ -4,8 +4,11 @@
  */
 import { jsPDF } from "jspdf";
 import { PAGE_SIZES, PAGE_FORMATS, BINDING_METHODS, TECHNICAL_MARKS } from "./imposition-engine";
+import { t, getLang, LOCALE } from "./i18n";
+const bl = (x) => (x === "BLANCO" ? t("BLANCO") : x);
+const blanco = (x) => (x === "BLANCO" ? t("BLANCO") : x);
 
-const BRAND = "#3b5a8a";
+const BRAND = "#6B4C70";
 const LIGHT  = "#eef2f7";
 const GRAY   = "#6b7a90";
 const BLACK  = "#1a2233";
@@ -22,14 +25,14 @@ function header(doc, title) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
   doc.setTextColor("#ffffff");
-  doc.text("Hoja de Especificaciones de Imposición", 12, 10);
+  doc.text(t("Hoja de Especificaciones de Imposición"), 12, 10);
   doc.setFontSize(7.5);
   doc.setFont("helvetica", "normal");
   doc.text(title, 12, 16.5);
   // Fecha derecha
   doc.setFontSize(7);
   doc.setTextColor("#ccd6e8");
-  const dateStr = new Date().toLocaleDateString("es-ES", { year: "numeric", month: "long", day: "numeric" });
+  const dateStr = new Date().toLocaleDateString(LOCALE[getLang()], { year: "numeric", month: "long", day: "numeric" });
   doc.text(dateStr, W - 12, 16.5, { align: "right" });
   return 28; // y inicial tras el header
 }
@@ -84,7 +87,7 @@ function drawSignatureSchema(doc, signature, y, pageSize) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7);
   doc.setTextColor(BRAND);
-  doc.text(`${signature.label}  (págs. ${signature.pageRange.first} – ${signature.pageRange.last})`, margin, y + 4);
+  doc.text(t("{v0}  (págs. {v1} – {v2})", { v0: t("Cuadernillo {n}", { n: signature.signatureNumber }), v1: bl(signature.pageRange.first), v2: bl(signature.pageRange.last) }), margin, y + 4);
   y += 7;
 
   signature.sheets.forEach((sheet, i) => {
@@ -106,21 +109,21 @@ function drawSignatureSchema(doc, signature, y, pageSize) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.5);
     doc.setTextColor(BLACK);
-    const fl = sheet.front?.left?.label ?? "—";
-    const fr = sheet.front?.right?.label ?? "—";
-    const bl = sheet.back?.left?.label ?? "";
-    const br = sheet.back?.right?.label ?? "";
+    const fl = blanco(sheet.front?.left?.label) ?? "—";
+    const fr = blanco(sheet.front?.right?.label) ?? "—";
+    const bl = blanco(sheet.back?.left?.label) ?? "";
+    const br = blanco(sheet.back?.right?.label) ?? "";
     doc.text(fl, cx - 3, y + 7.5, { align: "right" });
     doc.text(fr, cx + 3, y + 7.5);
 
     doc.setFontSize(6);
     doc.setTextColor(GRAY);
-    if (bl || br) doc.text(`↩ ${bl} / ${br}`, x + boxW / 2, y + 13, { align: "center" });
+    if (bl || br) doc.text(`${bl} / ${br}`, x + boxW / 2, y + 13, { align: "center" });
 
     // Creep
     doc.setFontSize(5.5);
     doc.setTextColor(GRAY);
-    doc.text(`creep: ${sheet.creep}mm`, x + boxW / 2, y + boxH - 1.5, { align: "center" });
+    doc.text(t("creep: {v0}mm", { v0: sheet.creep }), x + boxW / 2, y + boxH - 1.5, { align: "center" });
   });
 
   return y + boxH + 4;
@@ -129,50 +132,50 @@ function drawSignatureSchema(doc, signature, y, pageSize) {
 export async function generateSpecSheetPDF({ config, imposition, summary, marksConfig }) {
   const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
   const W = doc.internal.pageSize.getWidth();
-  const projectName = config.name || "Sin nombre";
+  const projectName = config.name || t("Sin nombre");
 
   // ── PÁGINA 1: Parámetros del proyecto ──────────────────────────────────────
-  let y = header(doc, `Proyecto: ${projectName}`);
+  let y = header(doc, t("Proyecto: {v0}", { v0: projectName }));
 
   // ── Sección 1: Datos del documento
-  y = sectionTitle(doc, "1. Datos del documento", y);
+  y = sectionTitle(doc, t("1. Datos del documento"), y);
 
   const pageSizeInfo = config.pageSize === "Custom"
-    ? { label: `Personalizado (${mm(config.customWidth)}×${mm(config.customHeight)} mm)` }
+    ? { label: t("Personalizado ({v0}×{v1} mm)", { v0: mm(config.customWidth), v1: mm(config.customHeight) }) }
     : PAGE_SIZES[config.pageSize];
 
-  y = twoColRow(doc, "Nombre del proyecto", projectName, "Fecha de generación", new Date().toLocaleDateString("es-ES"), y);
-  y = twoColRow(doc, "Total de páginas originales", config.totalPages, "Formato de página", pageSizeInfo?.label ?? config.pageSize, y);
-  y = twoColRow(doc, "Páginas con blancos", summary.totalWithBlanks, "Blancos añadidos", summary.blankPagesAdded, y);
-  y = twoColRow(doc, "Blancos al inicio", summary.blankStart, "Blancos al final", summary.blankEnd, y);
+  y = twoColRow(doc, t("Nombre del proyecto"), projectName, t("Fecha de generación"), new Date().toLocaleDateString(LOCALE[getLang()]), y);
+  y = twoColRow(doc, t("Total de páginas originales"), config.totalPages, t("Formato de página"), t(pageSizeInfo?.label ?? config.pageSize), y);
+  y = twoColRow(doc, t("Páginas con blancos"), summary.totalWithBlanks, t("Blancos añadidos"), summary.blankPagesAdded, y);
+  y = twoColRow(doc, t("Blancos al inicio"), summary.blankStart, t("Blancos al final"), summary.blankEnd, y);
 
   y += 4;
 
   // ── Sección 2: Configuración de imposición
-  y = sectionTitle(doc, "2. Configuración de imposición", y);
+  y = sectionTitle(doc, t("2. Configuración de imposición"), y);
 
-  const bindLabel = BINDING_METHODS[config.bindingMethod]?.label ?? config.bindingMethod;
-  const fmtLabel  = PAGE_FORMATS[config.pageFormat]?.label ?? config.pageFormat;
-  const sidesLabel = config.printSides === "double" ? "Doble cara (dúplex)" : "Una cara (símplex)";
+  const bindLabel = t(BINDING_METHODS[config.bindingMethod]?.label ?? config.bindingMethod);
+  const fmtLabel  = t(PAGE_FORMATS[config.pageFormat]?.label ?? config.pageFormat);
+  const sidesLabel = config.printSides === "double" ? t("Doble cara (dúplex)") : t("Una cara (símplex)");
 
-  y = twoColRow(doc, "Método de encuadernación", bindLabel, "Formato de pliego", fmtLabel, y);
-  y = twoColRow(doc, "Páginas por cuadernillo", summary.pagesPerSignature, "Hojas por cuadernillo", summary.sheetsPerSignature, y);
-  y = twoColRow(doc, "Total de cuadernillos", summary.totalSignatures, "Total de hojas físicas", summary.totalSheets, y);
-  y = twoColRow(doc, "Tipo de impresión", sidesLabel, "Rotación alterna", config.alternatePage ? "Sí" : "No", y);
-  y = twoColRow(doc, "Modo de pliegos", config.signatureMode === "custom" ? "Personalizado" : "Estándar", "Modo de enfoque", config.focusMode ? "Activo" : "—", y);
+  y = twoColRow(doc, t("Método de encuadernación"), bindLabel, t("Formato de pliego"), fmtLabel, y);
+  y = twoColRow(doc, t("Páginas por cuadernillo"), summary.pagesPerSignature, t("Hojas por cuadernillo"), summary.sheetsPerSignature, y);
+  y = twoColRow(doc, t("Total de cuadernillos"), summary.totalSignatures, t("Total de hojas físicas"), summary.totalSheets, y);
+  y = twoColRow(doc, t("Tipo de impresión"), sidesLabel, t("Rotación alterna"), config.alternatePage ? t("Sí") : t("No"), y);
+  y = twoColRow(doc, t("Modo de pliegos"), config.signatureMode === "custom" ? t("Personalizado") : t("Estándar"), t("Modo de enfoque"), config.focusMode ? t("Activo") : "—", y);
 
   y += 4;
 
   // ── Sección 3: Creep y papel
-  y = sectionTitle(doc, "3. Compensación de Creep", y);
+  y = sectionTitle(doc, t("3. Compensación de Creep"), y);
 
-  y = twoColRow(doc, "Grosor del papel", `${config.paperThickness} mm`, "Factor de acumulación", config.creepFactor, y);
-  y = twoColRow(doc, "Creep total acumulado", `${summary.totalCreepMm} mm`, "Creep promedio por hoja", `${summary.avgCreepPerSheet} mm`, y);
+  y = twoColRow(doc, t("Grosor del papel"), t("{v0} mm", { v0: config.paperThickness }), t("Factor de acumulación"), config.creepFactor, y);
+  y = twoColRow(doc, t("Creep total acumulado"), t("{v0} mm", { v0: summary.totalCreepMm }), t("Creep promedio por hoja"), t("{v0} mm", { v0: summary.avgCreepPerSheet }), y);
 
   y += 4;
 
   // ── Sección 4: Marcas técnicas
-  y = sectionTitle(doc, "4. Marcas técnicas habilitadas", y);
+  y = sectionTitle(doc, t("4. Marcas técnicas habilitadas"), y);
 
   const activeMark  = Object.entries(marksConfig).filter(([, v]) => v);
   const inactiveMark = Object.entries(marksConfig).filter(([, v]) => !v);
@@ -180,21 +183,21 @@ export async function generateSpecSheetPDF({ config, imposition, summary, marksC
   doc.setFontSize(7.5);
   doc.setFont("helvetica", "bold");
   doc.setTextColor("#2a6832");
-  doc.text("✓ Activas:", 13, y + 5);
+  doc.text(t("Activas:"), 13, y + 5);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(BLACK);
-  const activeLabels = activeMark.map(([k]) => TECHNICAL_MARKS[k]?.label ?? k).join("  ·  ");
-  doc.text(activeLabels || "Ninguna", 35, y + 5);
+  const activeLabels = activeMark.map(([k]) => t(TECHNICAL_MARKS[k]?.label ?? k)).join("  ·  ");
+  doc.text(activeLabels || t("Ninguna"), 35, y + 5);
   y += 7;
 
   doc.setFontSize(7.5);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(GRAY);
-  doc.text("✗ Inactivas:", 13, y + 5);
+  doc.text(t("Inactivas:"), 13, y + 5);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(GRAY);
-  const inactiveLabels = inactiveMark.map(([k]) => TECHNICAL_MARKS[k]?.label ?? k).join("  ·  ");
-  doc.text(inactiveLabels || "Ninguna", 40, y + 5);
+  const inactiveLabels = inactiveMark.map(([k]) => t(TECHNICAL_MARKS[k]?.label ?? k)).join("  ·  ");
+  doc.text(inactiveLabels || t("Ninguna"), 40, y + 5);
   y += 10;
 
   // ── Nota para la imprenta
@@ -205,24 +208,24 @@ export async function generateSpecSheetPDF({ config, imposition, summary, marksC
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7.5);
   doc.setTextColor("#7a5a00");
-  doc.text("⚠  Nota para la imprenta", 14, y + 5.5);
+  doc.text(t("Nota para la imprenta"), 14, y + 5.5);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7);
   doc.setTextColor("#5a4200");
-  const nota = `Este documento es una hoja de especificaciones generada automáticamente. Verifique siempre los valores con el archivo PDF original antes de producción. El creep calculado asume papel de ${config.paperThickness} mm de grosor.`;
+  const nota = t("Este documento es una hoja de especificaciones generada automáticamente. Verifique siempre los valores con el archivo PDF original antes de producción. El creep calculado asume papel de {v0} mm de grosor.", { v0: config.paperThickness });
   const lines = doc.splitTextToSize(nota, W - 30);
   doc.text(lines, 14, y + 10);
   y += 18;
 
   // ── PÁGINA 2: Esquema visual de cuadernillos ────────────────────────────────
   doc.addPage();
-  y = header(doc, `Esquema visual de imposición — ${projectName}`);
+  y = header(doc, t("Esquema visual de imposición — {v0}", { v0: projectName }));
 
-  y = sectionTitle(doc, "5. Esquema visual de cuadernillos", y);
+  y = sectionTitle(doc, t("5. Esquema visual de cuadernillos"), y);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(6.5);
   doc.setTextColor(GRAY);
-  doc.text("Cada bloque representa una hoja física. El número izquierdo es la página delantera-izquierda y el derecho la delantera-derecha. El reverso aparece en gris.", 13, y + 1);
+  doc.text(t("Cada bloque representa una hoja física. El número izquierdo es la página delantera-izquierda y el derecho la delantera-derecha. El reverso aparece en gris."), 13, y + 1);
   y += 6;
 
   const currentPageSize = config.pageSize === "Custom"
@@ -233,7 +236,7 @@ export async function generateSpecSheetPDF({ config, imposition, summary, marksC
     // Verificar espacio en página
     if (y > 260) {
       doc.addPage();
-      y = header(doc, `Esquema visual (cont.) — ${projectName}`);
+      y = header(doc, t("Esquema visual (cont.) — {v0}", { v0: projectName }));
       y += 6;
     }
     y = drawSignatureSchema(doc, sig, y, currentPageSize);
@@ -246,8 +249,8 @@ export async function generateSpecSheetPDF({ config, imposition, summary, marksC
     doc.setFont("helvetica", "normal");
     doc.setFontSize(6.5);
     doc.setTextColor(GRAY);
-    doc.text(`Imposición Editorial · Hoja de especificaciones · ${projectName}`, 12, 292);
-    doc.text(`Pág. ${p} / ${totalPages}`, W - 12, 292, { align: "right" });
+    doc.text(t("Imposición Editorial · Hoja de especificaciones · {v0}", { v0: projectName }), 12, 292);
+    doc.text(t("Pág. {v0} / {v1}", { v0: p, v1: totalPages }), W - 12, 292, { align: "right" });
     doc.setDrawColor(LINE);
     doc.setLineWidth(0.3);
     doc.line(10, 289, W - 10, 289);

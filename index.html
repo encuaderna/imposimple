@@ -1,12 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="es-419">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Base44 APP</title>
+    <meta name="description" content="ImpoSimple: organiza las páginas de tu libro en cuadernillos para imprimir y encuadernar. Funciona sin internet y guarda todo en tu dispositivo." />
+    <meta name="theme-color" content="#FBF9F5" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>ImpoSimple</title>
+    <script>
+      /* Aplica tema, contraste y letra antes de dibujar, para evitar destellos */
+      (function () {
+        try {
+          var p = JSON.parse(localStorage.getItem("taller-apps:prefs") || "{}"), h = document.documentElement;
+          var osc = p.tema === "oscuro" || ((!p.tema || p.tema === "auto") && matchMedia("(prefers-color-scheme: dark)").matches);
+          if (osc) h.classList.add("dark");
+          h.dataset.contraste = p.contraste || "normal";
+          h.dataset.fuente = p.fuente === "dis" ? "dislexia" : p.fuente === "sis" ? "sistema" : "atk";
+          h.dataset.interlinea = p.interlinea || "normal";
+          if (p.escala) h.style.setProperty("--escala", p.escala);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
+    <noscript>ImpoSimple necesita JavaScript. · ImpoSimple needs JavaScript. · O ImpoSimple precisa de JavaScript.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

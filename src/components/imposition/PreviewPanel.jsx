@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Eye, ChevronLeft, ChevronRight, LayoutGrid, Layers } from "lucide-react";
 import FoldedSheetView from "./FoldedSheetView";
 import SheetPreview from "./SheetPreview";
+import { t } from "@/lib/i18n";
+
+const lbl = (x) => (x == null ? t("B") : x === "BLANCO" ? t("BLANCO") : x);
 
 export default function PreviewPanel({ imposition, marksConfig, pageSize }) {
   const [selectedSig, setSelectedSig] = useState(0);
@@ -30,9 +33,9 @@ export default function PreviewPanel({ imposition, marksConfig, pageSize }) {
     <Card className="border-border/50">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle className="text-sm font-medium flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
+          <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
             <Eye className="w-4 h-4" />
-            Visualizador de pliegos
+            {t("Visualizador de pliegos")}
           </CardTitle>
 
           <div className="flex items-center gap-2 flex-wrap">
@@ -41,32 +44,32 @@ export default function PreviewPanel({ imposition, marksConfig, pageSize }) {
               <Button
                 variant="ghost"
                 size="sm"
-                className={`h-7 px-2.5 rounded-none text-xs gap-1.5 ${viewMode === "interactive" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground"}`}
+                className={`min-h-[44px] h-auto px-2.5 rounded-none text-xs gap-1.5 ${viewMode === "interactive" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground"}`}
                 onClick={() => setViewMode("interactive")}
               >
                 <Layers className="w-3 h-3" />
-                Interactivo
+                {t("Interactivo")}
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
-                className={`h-7 px-2.5 rounded-none text-xs gap-1.5 ${viewMode === "grid" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground"}`}
+                className={`min-h-[44px] h-auto px-2.5 rounded-none text-xs gap-1.5 ${viewMode === "grid" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground"}`}
                 onClick={() => setViewMode("grid")}
               >
                 <LayoutGrid className="w-3 h-3" />
-                Cuadrícula
+                {t("Cuadrícula")}
               </Button>
             </div>
 
             {/* Selector de cuadernillo */}
             <Select value={String(selectedSig)} onValueChange={handleSigChange}>
-              <SelectTrigger className="w-52 h-8 text-xs font-mono">
+              <SelectTrigger className="w-52 min-h-[44px] h-auto text-xs font-mono">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {imposition.signatures.map((sig, i) => (
                   <SelectItem key={i} value={String(i)} className="text-xs font-mono">
-                    {sig.label} · Págs. {sig.pageRange.first}–{sig.pageRange.last}
+                    {t("Cuadernillo {n}", { n: sig.signatureNumber })} · {t("Págs. {a}–{b}", { a: lbl(sig.pageRange.first), b: lbl(sig.pageRange.last) })}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -76,15 +79,15 @@ export default function PreviewPanel({ imposition, marksConfig, pageSize }) {
 
         {/* Info resumen del cuadernillo */}
         <div className="flex items-center gap-2 mt-1 flex-wrap">
-          <Badge variant="outline" className="font-mono text-[10px]">
-            {signature.sheets.length} hoja{signature.sheets.length !== 1 ? "s" : ""}
+          <Badge variant="outline" className="font-mono text-xs">
+            {signature.sheets.length === 1 ? t("1 hoja") : t("{n} hojas", { n: signature.sheets.length })}
           </Badge>
-          <Badge variant="outline" className="font-mono text-[10px]">
-            {signature.pageRange.first}–{signature.pageRange.last}
+          <Badge variant="outline" className="font-mono text-xs">
+            {lbl(signature.pageRange.first)}–{lbl(signature.pageRange.last)}
           </Badge>
           {signature.sheets.some(s => s.creep > 0) && (
-            <Badge className="font-mono text-[10px] bg-primary/10 text-primary border-primary/20">
-              creep aplicado
+            <Badge className="font-mono text-xs bg-primary/10 text-primary border-primary/20">
+              {t("creep aplicado")}
             </Badge>
           )}
         </div>
@@ -103,7 +106,7 @@ export default function PreviewPanel({ imposition, marksConfig, pageSize }) {
                 className="gap-1.5 text-xs"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
-                Hoja anterior
+                {t("Hoja anterior")}
               </Button>
 
               {/* Indicadores de posición */}
@@ -117,7 +120,7 @@ export default function PreviewPanel({ imposition, marksConfig, pageSize }) {
                         ? "bg-primary scale-125"
                         : "bg-border hover:bg-muted-foreground/40"
                     }`}
-                    title={`Hoja ${i + 1}`}
+                    title={t("Hoja {n}", { n: i + 1 })} aria-label={t("Hoja {n}", { n: i + 1 })}
                   />
                 ))}
               </div>
@@ -129,7 +132,7 @@ export default function PreviewPanel({ imposition, marksConfig, pageSize }) {
                 disabled={selectedSheet === totalSheets - 1}
                 className="gap-1.5 text-xs"
               >
-                Hoja siguiente
+                {t("Hoja siguiente")}
                 <ChevronRight className="w-3.5 h-3.5" />
               </Button>
             </div>
@@ -146,21 +149,21 @@ export default function PreviewPanel({ imposition, marksConfig, pageSize }) {
 
             {/* Tabla de páginas de la hoja actual */}
             <div className="border border-border/40 rounded-xl overflow-hidden">
-              <div className="grid grid-cols-5 text-[10px] font-mono text-muted-foreground bg-muted/40 px-3 py-2 uppercase tracking-wider">
-                <span>Cara</span>
-                <span>Izquierda</span>
-                <span className="text-center">Lomo</span>
-                <span>Derecha</span>
-                <span className="text-right">Creep</span>
+              <div className="grid grid-cols-5 text-xs font-mono text-muted-foreground bg-muted/40 px-3 py-2">
+                <span>{t("Cara")}</span>
+                <span>{t("Izquierda")}</span>
+                <span className="text-center">{t("Lomo")}</span>
+                <span>{t("Derecha")}</span>
+                <span className="text-right">{t("Creep")}</span>
               </div>
               <div className="divide-y divide-border/30">
                 {[
-                  { label: "Frente", face: sheet.front },
-                  { label: "Dorso", face: sheet.back },
-                ].map(({ label, face }) => (
-                  <div key={label} className="grid grid-cols-5 items-center px-3 py-2.5 text-sm font-mono">
-                    <span className={`text-[10px] font-semibold uppercase tracking-wider ${
-                      label === "Frente"
+                  { id: "f", label: t("Frente"), face: sheet.front },
+                  { id: "d", label: t("Dorso"), face: sheet.back },
+                ].filter((x) => x.face).map(({ id, label, face }) => (
+                  <div key={id} className="grid grid-cols-5 items-center px-3 py-2.5 text-sm font-mono">
+                    <span className={`text-xs font-semibold ${
+                      id === "f"
                         ? "text-blue-500 dark:text-blue-400"
                         : "text-amber-500 dark:text-amber-400"
                     }`}>{label}</span>
@@ -169,8 +172,8 @@ export default function PreviewPanel({ imposition, marksConfig, pageSize }) {
                       <div className="w-px h-5 bg-destructive/40 rounded" />
                     </div>
                     <PagePill page={face.right} />
-                    <span className="text-right text-[10px] text-primary font-semibold">
-                      {sheet.creep > 0 ? `${sheet.creep}mm` : "—"}
+                    <span className="text-right text-xs text-primary font-semibold">
+                      {sheet.creep > 0 ? `${sheet.creep} mm` : "—"}
                     </span>
                   </div>
                 ))}
@@ -179,12 +182,9 @@ export default function PreviewPanel({ imposition, marksConfig, pageSize }) {
 
             {/* Nota educativa sobre creep */}
             {sheet.creep > 0 && (
-              <div className="flex gap-2 bg-primary/5 border border-primary/15 rounded-lg p-3 text-[11px] text-muted-foreground leading-snug">
-                <span className="text-primary text-base leading-none">📐</span>
+              <div className="flex gap-2 bg-primary/5 border border-primary/15 rounded-lg p-3 text-xs text-muted-foreground leading-snug">
                 <span>
-                  La banda azul en el margen interior representa los <strong className="text-foreground">{sheet.creep} mm</strong> de compensación
-                  de creep aplicados a esta hoja. Las páginas del interior de un cuadernillo doblado sobresalen
-                  más hacia afuera; este margen extra asegura que el contenido quede alineado tras el guillotinado.
+                  {t("La banda de color en el margen interior representa los {n} mm de compensación de creep aplicados a esta hoja. Las páginas del interior de un cuadernillo doblado sobresalen más hacia afuera; este margen extra asegura que el contenido quede alineado tras el guillotinado.", { n: sheet.creep })}
                 </span>
               </div>
             )}
@@ -195,15 +195,15 @@ export default function PreviewPanel({ imposition, marksConfig, pageSize }) {
             {signature.sheets.map((s) => (
               <div key={s.sheetIndex} className="border border-border/30 rounded-xl overflow-hidden">
                 <div className="flex items-center gap-2 px-4 py-2.5 bg-muted/30 border-b border-border/20">
-                  <Badge variant="outline" className="font-mono text-[10px]">
-                    Hoja {s.sheetIndex + 1}
+                  <Badge variant="outline" className="font-mono text-xs">
+                    {t("Hoja {n}", { n: s.sheetIndex + 1 })}
                   </Badge>
-                  <span className="text-[10px] text-muted-foreground font-mono">
-                    F: [{s.front.left?.label ?? "B"}, {s.front.right?.label ?? "B"}] · D: [{s.back.left?.label ?? "B"}, {s.back.right?.label ?? "B"}]
+                  <span className="text-xs text-muted-foreground font-mono">
+                    {t("F")}: [{lbl(s.front.left?.label)}, {lbl(s.front.right?.label)}]{s.back && <> · {t("D")}: [{lbl(s.back.left?.label)}, {lbl(s.back.right?.label)}]</>}
                   </span>
                   {s.creep > 0 && (
-                    <span className="ml-auto text-[10px] font-mono text-primary bg-primary/10 px-1.5 py-0.5 rounded">
-                      creep: {s.creep}mm
+                    <span className="ml-auto text-xs font-mono text-primary bg-primary/10 px-1.5 py-0.5 rounded">
+                      creep: {s.creep} mm
                     </span>
                   )}
                 </div>
@@ -232,7 +232,7 @@ function PagePill({ page }) {
         ? "text-muted-foreground/40 border-dashed border-muted-foreground/20 bg-transparent"
         : "text-foreground border-border/50 bg-muted/40"
     }`}>
-      {page.label}
+      {lbl(page.label)}
     </span>
   );
 }

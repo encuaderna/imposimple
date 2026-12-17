@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Eye, ChevronLeft, ChevronRight } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 /**
  * Mini diagrama SVG de la imposición de un cuadernillo.
@@ -19,26 +20,28 @@ export default function SignatureImpositionPreview({ imposition }) {
     <Card className="border-accent/30 bg-accent/5">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-medium flex items-center gap-2 text-accent uppercase tracking-wider">
+          <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
             <Eye className="w-4 h-4" />
-            Vista previa de imposición
+            {t("Vista previa de imposición")}
           </CardTitle>
           {total > 1 && (
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setSigIndex((i) => Math.max(0, i - 1))}
                 disabled={sigIndex === 0}
-                className="p-1 rounded hover:bg-accent/20 disabled:opacity-30"
+                aria-label={t("Cuadernillo anterior")}
+                className="p-3 rounded hover:bg-accent/20 disabled:opacity-30"
               >
                 <ChevronLeft className="w-3.5 h-3.5 text-accent" />
               </button>
-              <span className="text-[10px] font-mono text-muted-foreground">
-                Cuad. {sigIndex + 1}/{total}
+              <span className="text-xs font-mono text-muted-foreground">
+                {t("Cuadernillo {n} de {total}", { n: sigIndex + 1, total })}
               </span>
               <button
                 onClick={() => setSigIndex((i) => Math.min(total - 1, i + 1))}
                 disabled={sigIndex === total - 1}
-                className="p-1 rounded hover:bg-accent/20 disabled:opacity-30"
+                aria-label={t("Cuadernillo siguiente")}
+                className="p-3 rounded hover:bg-accent/20 disabled:opacity-30"
               >
                 <ChevronRight className="w-3.5 h-3.5 text-accent" />
               </button>
@@ -47,16 +50,16 @@ export default function SignatureImpositionPreview({ imposition }) {
         </div>
       </CardHeader>
       <CardContent>
-        <p className="text-[10px] text-muted-foreground mb-3">
-          Cuadernillo {sig.signatureIndex + 1} · Págs. {sig.startPage}–{sig.endPage} · {sheets.length} {sheets.length === 1 ? "hoja" : "hojas"}
+        <p className="text-xs text-muted-foreground mb-3">
+          {t("Cuadernillo {n}", { n: sig.signatureIndex + 1 })} · {t("Págs. {a}–{b}", { a: sig.startPage, b: sig.endPage })} · {sheets.length === 1 ? t("1 hoja") : t("{n} hojas", { n: sheets.length })}
         </p>
         <div className="space-y-2">
           {sheets.map((sheet, sheetIdx) => (
             <SheetDiagram key={sheetIdx} sheet={sheet} sheetIdx={sheetIdx} />
           ))}
         </div>
-        <p className="text-[10px] text-muted-foreground/60 mt-3 text-center italic">
-          Frente (izq.) y dorso (der.) de cada hoja al doblar
+        <p className="text-xs text-muted-foreground/60 mt-3 text-center italic">
+          {t("Frente (izq.) y dorso (der.) de cada hoja al doblar")}
         </p>
       </CardContent>
     </Card>
@@ -64,7 +67,7 @@ export default function SignatureImpositionPreview({ imposition }) {
 }
 
 function PageRect({ page, isBlank }) {
-  const label = isBlank ? "B" : String(page);
+  const label = isBlank ? t("B") : String(page);
   const bgColor = isBlank ? "#e2e8f0" : "hsl(215 28% 42% / 0.12)";
   const textColor = isBlank ? "#94a3b8" : "hsl(215 18% 22%)";
   const borderColor = isBlank ? "#cbd5e1" : "hsl(215 28% 42% / 0.4)";
@@ -84,7 +87,7 @@ function PageRect({ page, isBlank }) {
       </text>
       {isBlank && (
         <text x="18" y="40" textAnchor="middle" fontSize="7" fill="#94a3b8" fontFamily="sans-serif">
-          blanco
+          {t("blanco")}
         </text>
       )}
     </g>
@@ -111,7 +114,7 @@ function SheetDiagram({ sheet, sheetIdx }) {
 
   return (
     <div className="flex flex-col gap-0.5">
-      <p className="text-[9px] font-mono text-muted-foreground/70 pl-1">
+      <p className="text-xs font-mono text-muted-foreground/70 pl-1">
         Hoja {sheetIdx + 1} {sheet.creep > 0 ? `· creep ${sheet.creep.toFixed(2)}mm` : ""}
       </p>
       <div className="overflow-x-auto">

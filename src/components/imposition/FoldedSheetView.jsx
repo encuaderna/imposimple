@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Visualizador interactivo de hoja doblada con efecto de creep.
@@ -13,7 +14,7 @@ export default function FoldedSheetView({ sheet, signatureNumber, totalSheets, m
   const sheetDepth = signatureNumber; // posición en la pila = profundidad visual
 
   const face = flipped ? sheet.back : sheet.front;
-  const faceLabel = flipped ? "DORSO" : "FRENTE";
+  const faceLabel = flipped ? t("DORSO") : t("FRENTE");
 
   const pageColor = (page) => {
     if (!page || page.isBlank) return "bg-muted/40 text-muted-foreground/30 border-dashed";
@@ -24,8 +25,8 @@ export default function FoldedSheetView({ sheet, signatureNumber, totalSheets, m
     <div className="flex flex-col items-center gap-4 select-none">
 
       {/* ── Indicador de posición en la pila ────────────────────────── */}
-      <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground">
-        <span>Hoja {sheet.sheetIndex + 1} de {totalSheets}</span>
+      <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
+        <span>{t("Hoja {n} de {total}", { n: sheet.sheetIndex + 1, total: totalSheets })}</span>
         <span className="mx-1 text-border">·</span>
         <span className={cn(
           "px-1.5 py-0.5 rounded font-semibold",
@@ -33,7 +34,7 @@ export default function FoldedSheetView({ sheet, signatureNumber, totalSheets, m
             ? "bg-primary/10 text-primary border border-primary/20"
             : "bg-muted text-muted-foreground"
         )}>
-          {sheet.creep > 0 ? `creep: ${sheet.creep} mm` : "sin creep"}
+          {sheet.creep > 0 ? `creep: ${sheet.creep} mm` : t("sin creep")}
         </span>
         <span className="mx-1 text-border">·</span>
         <span className={cn(
@@ -49,7 +50,11 @@ export default function FoldedSheetView({ sheet, signatureNumber, totalSheets, m
         className="relative cursor-pointer"
         style={{ perspective: "1200px" }}
         onClick={() => setFlipped((f) => !f)}
-        title="Clic para voltear la hoja"
+        title={t("Clic para voltear la hoja")}
+        role="button"
+        tabIndex={0}
+        aria-label={t("Clic para voltear la hoja")}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlipped((f) => !f); } }}
       >
         {/* Sombra de profundidad (pila de cuadernillos) */}
         {[...Array(Math.min(3, sheetDepth - 1))].map((_, i) => (
@@ -73,7 +78,7 @@ export default function FoldedSheetView({ sheet, signatureNumber, totalSheets, m
             style={{ width: 440, height: 300, backfaceVisibility: "hidden" }}>
             <SheetFace
               face={sheet.front}
-              faceLabel="FRENTE"
+              faceLabel={t("FRENTE")}
               creepPx={creepPx}
               marksConfig={marksConfig}
               signatureNumber={signatureNumber}
@@ -90,7 +95,7 @@ export default function FoldedSheetView({ sheet, signatureNumber, totalSheets, m
           >
             <SheetFace
               face={sheet.back}
-              faceLabel="DORSO"
+              faceLabel={t("DORSO")}
               creepPx={creepPx}
               marksConfig={marksConfig}
               signatureNumber={signatureNumber}
@@ -104,16 +109,16 @@ export default function FoldedSheetView({ sheet, signatureNumber, totalSheets, m
       </div>
 
       {/* ── Instrucción de interacción ───────────────────────────────── */}
-      <p className="text-[10px] text-muted-foreground/60 font-mono">
-        ↩ clic para ver el {flipped ? "frente" : "dorso"}
+      <p className="text-xs text-muted-foreground/60 font-mono">
+        {flipped ? t("↩ clic para ver el frente") : t("↩ clic para ver el dorso")}
       </p>
 
       {/* ── Leyenda de páginas hover ─────────────────────────────────── */}
       {hoveredPage && (
-        <div className="text-[11px] font-mono bg-foreground/5 border border-border/50 rounded-lg px-3 py-2 text-muted-foreground">
-          Página <strong className="text-foreground">{hoveredPage.label}</strong>
-          {hoveredPage.isBlank ? " — página en blanco" : ""}
-          {sheet.creep > 0 && ` · desplazamiento creep: ${sheet.creep} mm`}
+        <div className="text-xs font-mono bg-foreground/5 border border-border/50 rounded-lg px-3 py-2 text-muted-foreground">
+          {t("Página")} <strong className="text-foreground">{hoveredPage.isBlank ? t("BLANCO") : hoveredPage.label}</strong>
+          {hoveredPage.isBlank ? t(" — página en blanco") : ""}
+          {sheet.creep > 0 && t(" · desplazamiento creep: {n} mm", { n: sheet.creep })}
         </div>
       )}
     </div>
@@ -126,7 +131,7 @@ function SheetFace({ face, faceLabel, creepPx, marksConfig, signatureNumber, she
     ? [face.right, face.left]   // dorso: derecha primero al mostrar espejado
     : [face.left, face.right];
 
-  const positions = mirrored ? ["DER", "IZQ"] : ["IZQ", "DER"];
+  const positions = mirrored ? [t("DER"), t("IZQ")] : [t("IZQ"), t("DER")];
 
   return (
     <div className="relative w-full h-full flex">
@@ -150,7 +155,7 @@ function SheetFace({ face, faceLabel, creepPx, marksConfig, signatureNumber, she
         <div
           className="absolute left-0 w-2 bg-slate-800 dark:bg-slate-200 z-20 rounded-r-sm"
           style={{ top: `${8 + (signatureNumber - 1) * 8}%`, height: 14 }}
-          title={`Alzado C${signatureNumber}`}
+          title={t("Alzado C{n}", { n: signatureNumber })}
         />
       )}
 
@@ -192,7 +197,7 @@ function SheetFace({ face, faceLabel, creepPx, marksConfig, signatureNumber, she
       ))}
 
       {/* Etiqueta de cara */}
-      <div className="absolute bottom-2 right-3 text-[8px] font-mono text-muted-foreground/40 z-20">
+      <div className="absolute bottom-2 right-3 text-xs font-mono text-muted-foreground/40 z-20">
         {faceLabel} · C{signatureNumber} H{sheetIndex + 1}
       </div>
 
@@ -229,7 +234,7 @@ function PageSlot({ page, position, creepPx, isLeft, isHovered, onHover }) {
             borderLeft: isLeft ? "none" : "1px solid hsl(var(--primary) / 0.25)",
             borderRight: isLeft ? "1px solid hsl(var(--primary) / 0.25)" : "none",
           }}
-          title={`Margen creep: ${Math.round(creepPx / 6 * 10) / 10} mm`}
+          title={t("Margen creep: {n} mm", { n: Math.round(creepPx / 6 * 10) / 10 })}
         />
       )}
 
@@ -240,20 +245,20 @@ function PageSlot({ page, position, creepPx, isLeft, isHovered, onHover }) {
           isEmpty ? "text-2xl text-slate-200 dark:text-slate-700" : "text-3xl text-slate-700 dark:text-slate-200",
           isHovered && !isEmpty ? "text-primary scale-110 inline-block" : ""
         )}>
-          {page?.label || "—"}
+          {page?.isBlank ? "—" : page?.label || "—"}
         </span>
         {!isEmpty && (
-          <div className="text-[9px] font-mono text-muted-foreground/50 mt-1">{position}</div>
+          <div className="text-xs font-mono text-muted-foreground/50 mt-1">{position}</div>
         )}
         {isEmpty && (
-          <div className="text-[9px] font-mono text-slate-300 dark:text-slate-600 mt-1">BLANCO</div>
+          <div className="text-xs font-mono text-slate-400 dark:text-slate-500 mt-1">{t("BLANCO")}</div>
         )}
       </div>
 
       {/* Indicador numérico del creep en la esquina */}
       {creepPx > 0 && !isEmpty && (
         <div className={cn(
-          "absolute text-[8px] font-mono text-primary/50 bottom-2",
+          "absolute text-xs font-mono text-primary/50 bottom-2",
           isLeft ? "right-2" : "left-2"
         )}>
           ←{Math.round(creepPx / 6 * 10) / 10}mm

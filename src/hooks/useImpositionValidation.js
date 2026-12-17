@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { PAGE_SIZES, BINDING_METHODS } from "@/lib/imposition-engine";
+import { t } from "@/lib/i18n";
 
 /**
  * Hook que valida la configuración de la imposición en tiempo real.
@@ -17,8 +18,8 @@ export function useImpositionValidation(config, imposition, summary) {
       issues.push({
         type: "error",
         icon: "AlertTriangle",
-        title: "Páginas insuficientes",
-        message: "Necesitas mínimo 4 páginas para una imposición válida.",
+        title: t("Páginas insuficientes"),
+        message: t("Necesitas mínimo 4 páginas para una imposición válida."),
       });
     }
 
@@ -27,8 +28,8 @@ export function useImpositionValidation(config, imposition, summary) {
       issues.push({
         type: "error",
         icon: "AlertTriangle",
-        title: "Configuración incompleta",
-        message: "Completa los parámetros de formato y encuadernación.",
+        title: t("Configuración incompleta"),
+        message: t("Completa los parámetros de formato y encuadernación."),
       });
     }
 
@@ -49,8 +50,8 @@ export function useImpositionValidation(config, imposition, summary) {
         issues.push({
           type: "warning",
           icon: "AlertCircle",
-          title: "Creep alto",
-          message: `Creep acumulado (${totalCreep}mm) consume mucho margen. Riesgo de solapamiento en márgenes interiores.`,
+          title: t("Creep alto"),
+          message: t("Creep acumulado ({v0}mm) consume mucho margen. Riesgo de solapamiento en márgenes interiores.", { v0: Math.round(totalCreep * 100) / 100 }),
         });
       }
 
@@ -60,16 +61,16 @@ export function useImpositionValidation(config, imposition, summary) {
         issues.push({
           type: "warning",
           icon: "AlertCircle",
-          title: "Papel muy fino",
-          message: "Papel < 0.05mm es poco común. Verifica que sea correcto.",
+          title: t("Papel muy fino"),
+          message: t("Papel < 0.05mm es poco común. Verifica que sea correcto."),
         });
       }
       if (paperThickness > 0.3) {
         issues.push({
           type: "warning",
           icon: "AlertCircle",
-          title: "Papel muy grueso",
-          message: "Papel > 0.3mm (cartón) puede dificultar doblado y cosido.",
+          title: t("Papel muy grueso"),
+          message: t("Papel > 0.3mm (cartón) puede dificultar doblado y cosido."),
         });
       }
 
@@ -81,8 +82,8 @@ export function useImpositionValidation(config, imposition, summary) {
         issues.push({
           type: "warning",
           icon: "AlertCircle",
-          title: "Grapado con muchos cuadernillos",
-          message: `${numSignatures} cuadernillos es muy para grapado central. Recomendamos cosido o perfecta.`,
+          title: t("Grapado con muchos cuadernillos"),
+          message: t("{v0} cuadernillos es muy para grapado central. Recomendamos cosido o perfecta.", { v0: numSignatures }),
         });
       }
 
@@ -90,8 +91,8 @@ export function useImpositionValidation(config, imposition, summary) {
         issues.push({
           type: "warning",
           icon: "AlertCircle",
-          title: "Demasiados cuadernillos para pegado",
-          message: `${numSignatures} cuadernillos: el pegado puede no resistir. Considera cosido.`,
+          title: t("Demasiados cuadernillos para pegado"),
+          message: t("{v0} cuadernillos: el pegado puede no resistir. Considera cosido.", { v0: numSignatures }),
         });
       }
 
@@ -101,8 +102,8 @@ export function useImpositionValidation(config, imposition, summary) {
         issues.push({
           type: "info",
           icon: "Info",
-          title: "Configuración no estándar",
-          message: `${pagesPerSig} páginas por cuadernillo. Lo estándar es 8, 16 o 32.`,
+          title: t("Configuración no estándar"),
+          message: t("{v0} páginas por cuadernillo. Lo estándar es 8, 16 o 32.", { v0: pagesPerSig }),
         });
       }
 
@@ -115,8 +116,8 @@ export function useImpositionValidation(config, imposition, summary) {
         issues.push({
           type: "info",
           icon: "Info",
-          title: "Creep alto para este grosor",
-          message: `Creep promedio (${actualCreepPerSheet}mm/hoja) superior a lo esperado. Aumenta grosor o reduce factor.`,
+          title: t("Creep alto para este grosor"),
+          message: t("Creep promedio ({v0}mm/hoja) superior a lo esperado. Aumenta grosor o reduce factor.", { v0: Math.round(actualCreepPerSheet * 1000) / 1000 }),
         });
       }
 
@@ -126,8 +127,8 @@ export function useImpositionValidation(config, imposition, summary) {
         issues.push({
           type: "warning",
           icon: "AlertCircle",
-          title: "Sangrado insuficiente",
-          message: `Creep de ${totalCreep}mm requiere sangrado mayor. Aumenta sangrado en exportación a ≥${Math.ceil(totalCreep + 2)}mm.`,
+          title: t("Sangrado insuficiente"),
+          message: t("Creep de {v0}mm requiere sangrado mayor. Aumenta sangrado en exportación a ≥{v1}mm.", { v0: totalCreep, v1: Math.ceil(totalCreep + 2) }),
         });
       }
 
@@ -139,8 +140,8 @@ export function useImpositionValidation(config, imposition, summary) {
         issues.push({
           type: "warning",
           icon: "AlertCircle",
-          title: "Páginas en blanco necesarias",
-          message: `${config.totalPages} págs no es múltiplo de ${config.pagesPerSignature}. Necesitas ${blanksNeeded} págs en blanco al final.`,
+          title: t("Páginas en blanco necesarias"),
+          message: t("{v0} págs no es múltiplo de {v1}. Necesitas {v2} págs en blanco al final.", { v0: config.totalPages, v1: config.pagesPerSignature, v2: blanksNeeded }),
         });
       }
 
@@ -149,8 +150,8 @@ export function useImpositionValidation(config, imposition, summary) {
         issues.push({
           type: "info",
           icon: "Info",
-          title: "Factor creep elevado",
-          message: "Factor > 1.0 es conservador. Estándar es 0.8.",
+          title: t("Factor creep elevado"),
+          message: t("Factor > 1.0 es conservador. Estándar es 0.8."),
         });
       }
     }

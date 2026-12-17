@@ -8,9 +8,11 @@
  */
 import { jsPDF } from "jspdf";
 import { PAGE_SIZES, PAGE_FORMATS, BINDING_METHODS, TECHNICAL_MARKS } from "./imposition-engine";
+import { t, getLang, LOCALE } from "./i18n";
+const bl = (x) => (x === "BLANCO" ? t("BLANCO") : x);
 
 // ── Paleta ──────────────────────────────────────────────────────────────────
-const BRAND      = "#3b5a8a";
+const BRAND      = "#6B4C70";
 const GRAY       = "#6b7a90";
 const BLACK      = "#1a2233";
 const LINE       = "#c8d2e0";
@@ -182,7 +184,7 @@ function drawSignatureId(doc, box, signatureNumber, sheetIndex, face) {
   doc.setFontSize(5.5);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(GRAY);
-  const label = `C${signatureNumber} · H${sheetIndex + 1} · ${face === "front" ? "FRENTE" : "DORSO"}`;
+  const label = t("C{v0} · H{v1} · {v2}", { v0: signatureNumber, v1: sheetIndex + 1, v2: face === "front" ? t("FRENTE") : t("DORSO") });
   doc.text(label, x + w - 1, y + h + BLEED_MM + 2.5, { align: "right" });
 }
 
@@ -195,9 +197,9 @@ function drawSignatureHeader(doc, signature, W, H, pageW, pageH) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6);
   doc.setTextColor("#ffffff");
-  doc.text(`${signature.label}  ·  Págs. ${signature.pageRange.first}–${signature.pageRange.last}`, 6, 5.2);
+  doc.text(t("{v0}  ·  Págs. {v1}–{v2}", { v0: t("Cuadernillo {n}", { n: signature.signatureNumber }), v1: bl(signature.pageRange.first), v2: bl(signature.pageRange.last) }), 6, 5.2);
   doc.setFont("helvetica", "normal");
-  doc.text(`Hoja física: ${pageW}×${pageH} mm (imponiendo ${signature.sheets.length} págs. ${signature.printSides === "double" ? "dúplex" : "símplex"})`, W - 6, 5.2, { align: "right" });
+  doc.text(t("Hoja física: {v0}×{v1} mm (imponiendo {v2} págs. {v3})", { v0: pageW, v1: pageH, v2: signature.sheets.length, v3: signature.printSides === "double" ? "dúplex" : "símplex" }), W - 6, 5.2, { align: "right" });
 }
 
 // ── Render de una cara de hoja completa ────────────────────────────────────
@@ -260,8 +262,8 @@ function renderSheetFace(doc, sheet, face, signature, marksConfig, physicalPageS
 
   // ── Páginas (izquierda y derecha)
   const pages = [
-    { page: faceData.left,  x: boxX,        w: boxW / 2, pos: "IZQ", align: "right"  },
-    { page: faceData.right, x: boxX + boxW / 2, w: boxW / 2, pos: "DER", align: "left" },
+    { page: faceData.left,  x: boxX,        w: boxW / 2, pos: t("IZQ"), align: "right"  },
+    { page: faceData.right, x: boxX + boxW / 2, w: boxW / 2, pos: t("DER"), align: "left" },
   ];
 
   pages.forEach(({ page, x, w, pos, align }) => {
@@ -273,7 +275,7 @@ function renderSheetFace(doc, sheet, face, signature, marksConfig, physicalPageS
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
       doc.setTextColor(200, 210, 225);
-      doc.text("BLANCO", centerX, centerY, { align: "center" });
+      doc.text(t("BLANCO"), centerX, centerY, { align: "center" });
       doc.setFontSize(6);
       doc.text(pos, centerX, centerY + 6, { align: "center" });
     } else {
@@ -281,7 +283,7 @@ function renderSheetFace(doc, sheet, face, signature, marksConfig, physicalPageS
       doc.setFont("helvetica", "bold");
       doc.setFontSize(42);
       doc.setTextColor(30, 40, 65);
-      doc.text(page.label, centerX, centerY + 7, { align: "center" });
+      doc.text(page.label === "BLANCO" ? t("BLANCO") : page.label, centerX, centerY + 7, { align: "center" });
 
       // Posición
       doc.setFont("helvetica", "normal");
@@ -291,11 +293,11 @@ function renderSheetFace(doc, sheet, face, signature, marksConfig, physicalPageS
 
       // Indicador de creep en el margen interior
       if (sheet.creep > 0) {
-        const creepX = pos === "IZQ" ? cx - 0.8 : cx + 0.8;
+        const creepX = pos === t("IZQ") ? cx - 0.8 : cx + 0.8;
         doc.setFont("helvetica", "bold");
         doc.setFontSize(5);
         doc.setTextColor(BRAND);
-        doc.text(`◂${sheet.creep}`, creepX, boxY + 6, { align: pos === "IZQ" ? "right" : "left" });
+        doc.text(`<${sheet.creep}`, creepX, boxY + 6, { align: pos === t("IZQ") ? "right" : "left" });
       }
     }
   });
@@ -313,7 +315,7 @@ function renderSheetFace(doc, sheet, face, signature, marksConfig, physicalPageS
   if (marksConfig?.signature_id) drawSignatureId(doc, box, signature.signatureNumber, sheet.sheetIndex, face);
 
   // ── Etiqueta de cara (frente/dorso)
-  const faceLabel = face === "front" ? "FRENTE" : "DORSO";
+  const faceLabel = face === "front" ? t("FRENTE") : t("DORSO");
   const faceColor = face === "front" ? [59, 90, 138] : [180, 100, 30];
   doc.setFillColor(...faceColor);
   doc.rect(boxX, boxY, 20, 5, "F");
@@ -326,7 +328,7 @@ function renderSheetFace(doc, sheet, face, signature, marksConfig, physicalPageS
   doc.setFont("helvetica", "normal");
   doc.setFontSize(5.5);
   doc.setTextColor(GRAY);
-  const sheetInfo = `Hoja ${sheet.sheetIndex + 1}${sheet.rotated ? " · ROT" : ""}${sheet.creep > 0 ? ` · creep ${sheet.creep}mm` : ""}`;
+  const sheetInfo = t("Hoja {n}", { n: sheet.sheetIndex + 1 }) + (sheet.rotated ? " · ROT" : "") + (sheet.creep > 0 ? ` · creep ${sheet.creep} mm` : "");
   doc.text(sheetInfo, boxX + boxW, boxY + 3.4, { align: "right" });
 }
 
@@ -341,8 +343,8 @@ function addFooter(doc, projectName, pageNum, totalPagesCount) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(6);
   doc.setTextColor(GRAY);
-  doc.text(`Imposición Editorial · PDF de preimpresión · ${projectName}`, 12, H - 4.5);
-  doc.text(`Pág. ${pageNum} / ${totalPagesCount}`, W - 12, H - 4.5, { align: "right" });
+  doc.text(t("Imposición Editorial · PDF de preimpresión · {v0}", { v0: projectName }), 12, H - 4.5);
+  doc.text(t("Pág. {v0} / {v1}", { v0: pageNum, v1: totalPagesCount }), W - 12, H - 4.5, { align: "right" });
 }
 
 // ── Portada ──────────────────────────────────────────────────────────────────
@@ -358,30 +360,30 @@ function renderCoverPage(doc, config, imposition, summary, marksConfig) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
   doc.setTextColor("#ffffff");
-  doc.text("PDF DE PREIMPRESIÓN", W / 2, 16, { align: "center" });
+  doc.text(t("PDF DE PREIMPRESIÓN"), W / 2, 16, { align: "center" });
 
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
-  doc.text(config.name || "Proyecto sin nombre", W / 2, 26, { align: "center" });
+  doc.text(config.name || t("Proyecto sin nombre"), W / 2, 26, { align: "center" });
 
   doc.setFontSize(7.5);
   doc.setTextColor("#ccd6e8");
-  const dateStr = new Date().toLocaleDateString("es-ES", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const dateStr = new Date().toLocaleDateString(LOCALE[getLang()], { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
   doc.text(dateStr, W / 2, 34, { align: "center" });
 
   // Resumen en tarjetas
   let y = 52;
   const stats = [
-    ["Total páginas originales", config.totalPages],
-    ["Páginas con blancos", summary.totalWithBlanks],
+    [t("Total páginas originales"), config.totalPages],
+    [t("Páginas con blancos"), summary.totalWithBlanks],
     ["Cuadernillos", summary.totalSignatures],
-    ["Hojas físicas totales", summary.totalSheets],
-    ["Hojas por cuadernillo", summary.sheetsPerSignature],
-    ["Creep total acumulado", `${summary.totalCreepMm} mm`],
-    ["Grosor de papel", `${config.paperThickness} mm`],
-    ["Encuadernación", BINDING_METHODS[config.bindingMethod]?.label ?? config.bindingMethod],
-    ["Impresión", config.printSides === "double" ? "Dúplex" : "Símplex"],
-    ["Formato de pliego", PAGE_FORMATS[config.pageFormat]?.label ?? config.pageFormat],
+    [t("Hojas físicas totales"), summary.totalSheets],
+    [t("Hojas por cuadernillo"), summary.sheetsPerSignature],
+    [t("Creep total acumulado"), t("{v0} mm", { v0: summary.totalCreepMm })],
+    [t("Grosor de papel"), t("{v0} mm", { v0: config.paperThickness })],
+    [t("Encuadernación"), t(BINDING_METHODS[config.bindingMethod]?.label ?? config.bindingMethod)],
+    [t("Impresión"), config.printSides === "double" ? t("Dúplex") : t("Símplex")],
+    [t("Formato de pliego"), t(PAGE_FORMATS[config.pageFormat]?.label ?? config.pageFormat)],
   ];
 
   doc.setFillColor(245, 248, 252);
@@ -408,7 +410,7 @@ function renderCoverPage(doc, config, imposition, summary, marksConfig) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(BRAND);
-  doc.text("MARCAS TÉCNICAS INCLUIDAS", 16, y);
+  doc.text(t("MARCAS TÉCNICAS INCLUIDAS"), 16, y);
   y += 7;
 
   const activeMarks = Object.entries(marksConfig).filter(([, v]) => v);
@@ -423,7 +425,7 @@ function renderCoverPage(doc, config, imposition, summary, marksConfig) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7);
     doc.setTextColor(BRAND);
-    doc.text(`✓  ${TECHNICAL_MARKS[key]?.label ?? key}`, mx + 2, my + 2);
+    doc.text(t("+ {v0}", { v0: t(TECHNICAL_MARKS[key]?.label ?? key) }), mx + 2, my + 2);
   });
 
   y += Math.ceil(activeMarks.length / 3) * 8 + 8;
@@ -436,11 +438,11 @@ function renderCoverPage(doc, config, imposition, summary, marksConfig) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7.5);
   doc.setTextColor("#7a5a00");
-  doc.text("⚠  Instrucciones de impresión", 15, y + 7);
+  doc.text(t("Instrucciones de impresión"), 15, y + 7);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(6.8);
   doc.setTextColor("#5a4200");
-  const warn = `Imprimir este archivo respetando el orden de páginas del PDF. Las marcas de corte indican la caja de sangrado. Verificar alineación de registro antes de tirada larga. Creep calculado para papel de ${config.paperThickness}mm de grosor.`;
+  const warn = t("Imprimir este archivo respetando el orden de páginas del PDF. Las marcas de corte indican la caja de sangrado. Verificar alineación de registro antes de tirada larga. Creep calculado para papel de {v0}mm de grosor.", { v0: config.paperThickness });
   const warnLines = doc.splitTextToSize(warn, W - 34);
   doc.text(warnLines, 15, y + 13.5);
 }

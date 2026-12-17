@@ -11,10 +11,11 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Printer, Loader2, FileText, Scissors, Palette, Settings2, Info } from "lucide-react";
 import { TECHNICAL_MARKS } from "@/lib/imposition-engine";
+import { t } from "@/lib/i18n";
 
 const SECTION = ({ icon: Icon, title, children }) => (
   <div className="space-y-3">
-    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+    <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
       <Icon className="w-3.5 h-3.5" />
       {title}
     </div>
@@ -26,7 +27,7 @@ const OptionRow = ({ label, description, children }) => (
   <div className="flex items-center justify-between gap-4">
     <div className="min-w-0">
       <p className="text-sm font-medium leading-none">{label}</p>
-      {description && <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{description}</p>}
+      {description && <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{description}</p>}
     </div>
     <div className="shrink-0">{children}</div>
   </div>
@@ -77,48 +78,48 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <Settings2 className="w-4 h-4 text-primary" />
-            Exportación avanzada
+            {t("Exportación avanzada")}
           </DialogTitle>
           <p className="text-xs text-muted-foreground">
-            Configura las opciones del PDF antes de generar el archivo de preimpresión.
+            {t("Configura las opciones del PDF antes de generar el archivo de preimpresión.")}
           </p>
         </DialogHeader>
 
         <div className="space-y-5 py-1">
 
           {/* ── Formato del documento */}
-          <SECTION icon={FileText} title="Formato del documento">
-            <OptionRow label="Tamaño de página" description="Formato del pliego PDF de salida">
+          <SECTION icon={FileText} title={t("Formato del documento")}>
+            <OptionRow label={t("Tamaño de página")} description={t("Formato del pliego PDF de salida")}>
               <Select value={opts.pageFormat} onValueChange={(v) => set("pageFormat", v)}>
-                <SelectTrigger className="w-36 h-8 text-xs">
+                <SelectTrigger className="w-36 min-h-[44px] h-auto text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="a3" className="text-xs">A3 (recomendado)</SelectItem>
+                  <SelectItem value="a3" className="text-xs">{t("A3 (recomendado)")}</SelectItem>
                   <SelectItem value="a2" className="text-xs">A2</SelectItem>
                   <SelectItem value="a4" className="text-xs">A4</SelectItem>
-                  <SelectItem value="tabloid" className="text-xs">Tabloide (11×17")</SelectItem>
+                  <SelectItem value="tabloid" className="text-xs">{t("Tabloide (11×17 pulg.)")}</SelectItem>
                 </SelectContent>
               </Select>
             </OptionRow>
 
-            <OptionRow label="Orientación" description="Rotación del documento">
+            <OptionRow label={t("Orientación")} description={t("Rotación del documento")}>
               <Select value={opts.orientation} onValueChange={(v) => set("orientation", v)}>
-                <SelectTrigger className="w-36 h-8 text-xs">
+                <SelectTrigger className="w-36 min-h-[44px] h-auto text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="landscape" className="text-xs">Apaisado</SelectItem>
-                  <SelectItem value="portrait" className="text-xs">Vertical</SelectItem>
+                  <SelectItem value="landscape" className="text-xs">{t("Apaisado")}</SelectItem>
+                  <SelectItem value="portrait" className="text-xs">{t("Vertical")}</SelectItem>
                 </SelectContent>
               </Select>
             </OptionRow>
 
-            <OptionRow label="Incluir portada de resumen" description="Primera página con parámetros del proyecto">
+            <OptionRow label={t("Incluir portada de resumen")} description={t("Primera página con parámetros del proyecto")}>
               <Switch checked={opts.includeCover} onCheckedChange={(v) => set("includeCover", v)} />
             </OptionRow>
 
-            <OptionRow label="Incluir cara dorso (dúplex)" description="Genera páginas de reverso para impresión a dos caras">
+            <OptionRow label={t("Incluir cara dorso (dúplex)")} description={t("Genera páginas de reverso para impresión a dos caras")}>
               <Switch checked={opts.includeBack} onCheckedChange={(v) => set("includeBack", v)} />
             </OptionRow>
           </SECTION>
@@ -126,12 +127,12 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
           <Separator />
 
           {/* ── Modo de color */}
-          <SECTION icon={Palette} title="Modo de color">
+          <SECTION icon={Palette} title={t("Modo de color")}>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { val: "color",      label: "Color",       desc: "CMYK completo" },
-                { val: "grayscale",  label: "Escala grises", desc: "Tinta negra + grises" },
-                { val: "blackwhite", label: "Blanco/negro", desc: "Solo tinta negra" },
+                { val: "color",      label: t("Color"), desc: t("CMYK completo") },
+                { val: "grayscale",  label: t("Escala de grises"), desc: t("Tinta negra + grises") },
+                { val: "blackwhite", label: t("Blanco y negro"), desc: t("Solo tinta negra") },
               ].map(({ val, label, desc }) => (
                 <button
                   key={val}
@@ -152,10 +153,10 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
           <Separator />
 
           {/* ── Sangrado */}
-          <SECTION icon={Scissors} title="Sangrado">
+          <SECTION icon={Scissors} title={t("Sangrado")}>
             <OptionRow
-              label={`Zona de sangrado: ${opts.bleedMm} mm`}
-              description="Área extra alrededor del contenido para corte de guillotina"
+              label={t("Zona de sangrado: {n} mm", { n: opts.bleedMm })}
+              description={t("Área extra alrededor del contenido para corte de guillotina")}
             >
               <div className="w-32">
                 <Slider
@@ -171,10 +172,10 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
           <Separator />
 
           {/* ── Marcas técnicas */}
-          <SECTION icon={Printer} title="Marcas técnicas">
+          <SECTION icon={Printer} title={t("Marcas técnicas")}>
             <OptionRow
-              label="Personalizar marcas para esta exportación"
-              description="Sobreescribe la configuración global de marcas"
+              label={t("Personalizar marcas para esta exportación")}
+              description={t("Sobreescribe la configuración global de marcas")}
             >
               <Switch checked={opts.useCustomMarks} onCheckedChange={(v) => set("useCustomMarks", v)} />
             </OptionRow>
@@ -191,7 +192,7 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="text-[11px] font-medium truncate">{mark.label}</p>
+                      <p className="text-sm font-medium">{t(mark.label)}</p>
                     </div>
                     <Switch
                       checked={!!opts.marks[key]}
@@ -205,7 +206,7 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
               <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/30 rounded-lg px-3 py-2">
                 <Info className="w-3.5 h-3.5 shrink-0" />
                 <span>
-                  Se usará la configuración global: <strong className="text-foreground">{activeMarksCount}</strong> marcas activas.
+                  {t("Se usará la configuración global: {n} marcas activas.", { n: activeMarksCount })}
                 </span>
               </div>
             )}
@@ -214,7 +215,7 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
 
         <DialogFooter className="gap-2 pt-2">
           <Button variant="outline" size="sm" onClick={onClose} className="text-xs rounded-xl">
-            Cancelar
+            {t("Cancelar")}
           </Button>
           <Button
             size="sm"
@@ -226,7 +227,7 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
               ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
               : <Printer className="w-3.5 h-3.5" />
             }
-            {exporting ? "Generando PDF…" : "Generar PDF de preimpresión"}
+            {exporting ? t("Generando PDF…") : t("Generar PDF de preimpresión")}
           </Button>
         </DialogFooter>
       </DialogContent>

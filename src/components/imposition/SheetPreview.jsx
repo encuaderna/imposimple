@@ -1,5 +1,6 @@
 import React from "react";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Vista previa visual de una hoja impuesta con marcas técnicas
@@ -30,9 +31,9 @@ export default function SheetPreview({ sheet, signatureNumber, marksConfig, page
                 "font-mono text-lg font-bold",
                 sheet.front.left?.isBlank ? "text-slate-300" : "text-slate-700"
               )}>
-                {sheet.front.left?.label || "—"}
+                {sheet.front.left?.isBlank ? t("BLANCO") : sheet.front.left?.label || "—"}
               </span>
-              <div className="text-[8px] text-slate-400 mt-1">FRENTE IZQ</div>
+              <div className="text-xs text-slate-400 mt-1">{t("FRENTE IZQ")}</div>
             </div>
           </div>
           <div className="flex-1 flex items-center justify-center">
@@ -41,9 +42,9 @@ export default function SheetPreview({ sheet, signatureNumber, marksConfig, page
                 "font-mono text-lg font-bold",
                 sheet.front.right?.isBlank ? "text-slate-300" : "text-slate-700"
               )}>
-                {sheet.front.right?.label || "—"}
+                {sheet.front.right?.isBlank ? t("BLANCO") : sheet.front.right?.label || "—"}
               </span>
-              <div className="text-[8px] text-slate-400 mt-1">FRENTE DER</div>
+              <div className="text-xs text-slate-400 mt-1">{t("FRENTE DER")}</div>
             </div>
           </div>
         </div>
@@ -82,14 +83,14 @@ export default function SheetPreview({ sheet, signatureNumber, marksConfig, page
           <div
             className="absolute left-0 w-1.5 h-3 bg-slate-900"
             style={{ top: `${10 + (signatureNumber - 1) * 8}%` }}
-            title={`Marca de alzado C${signatureNumber}`}
+            title={t("Marca de alzado C{n}", { n: signatureNumber })}
           />
         )}
 
         {/* Identificador de cuadernillo */}
         {marksConfig?.signature_id && (
-          <div className="absolute bottom-1 left-2 text-[7px] font-mono text-slate-400">
-            C{signatureNumber} • H{sheet.sheetIndex + 1}
+          <div className="absolute bottom-1 left-2 text-xs font-mono text-slate-400">
+            {t("C{c} • H{h}", { c: signatureNumber, h: sheet.sheetIndex + 1 })}
           </div>
         )}
 
@@ -114,7 +115,7 @@ export default function SheetPreview({ sheet, signatureNumber, marksConfig, page
 
         {/* Creep indicator */}
         {sheet.creep > 0 && (
-          <div className="absolute top-1 right-2 text-[7px] font-mono text-primary bg-primary/10 px-1 rounded">
+          <div className="absolute top-1 right-2 text-xs font-mono text-primary bg-primary/10 px-1 rounded">
             Δ{sheet.creep}mm
           </div>
         )}

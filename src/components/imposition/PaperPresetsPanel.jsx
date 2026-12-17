@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { usePaperPresets } from "@/hooks/usePaperPresets";
 import { Layers, Plus, Trash2, Check, RotateCcw, Pencil, X } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 const EMPTY_FORM = { name: "", gsm: "", thickness: "", note: "" };
 
@@ -59,29 +60,29 @@ export default function PaperPresetsPanel({ currentThickness, onApply }) {
     <Card className="border-border/50">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-medium flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
+          <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
             <Layers className="w-4 h-4" />
-            Mis papeles
+            {t("Mis papeles")}
           </CardTitle>
           <div className="flex items-center gap-1">
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-6 w-6 rounded-lg text-muted-foreground hover:text-destructive" onClick={reset}>
+                  <Button variant="ghost" size="icon" className="min-h-[44px] h-auto min-w-[44px] rounded-lg text-muted-foreground hover:text-destructive" onClick={reset} aria-label={t("Restaurar predeterminados")}>
                     <RotateCcw className="w-3 h-3" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent className="text-xs">Restaurar predeterminados</TooltipContent>
+                <TooltipContent className="text-xs">{t("Restaurar predeterminados")}</TooltipContent>
               </Tooltip>
             </TooltipProvider>
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 px-2 text-[10px] gap-1 rounded-lg text-primary hover:bg-primary/10"
+              className="min-h-[44px] h-auto px-2 text-xs gap-1 rounded-lg text-primary hover:bg-primary/10"
               onClick={() => { setShowForm((v) => !v); setEditingId(null); setForm(EMPTY_FORM); }}
             >
               <Plus className="w-3 h-3" />
-              Nuevo
+              {t("Nuevo")}
             </Button>
           </div>
         </div>
@@ -98,33 +99,33 @@ export default function PaperPresetsPanel({ currentThickness, onApply }) {
               {/* Info */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[11px] font-semibold truncate">{p.name}</span>
-                  <Badge variant="outline" className="text-[9px] font-mono px-1 py-0">{p.gsm} g/m²</Badge>
-                  <Badge variant="outline" className="text-[9px] font-mono px-1 py-0">{p.thickness} mm</Badge>
+                  <span className="text-sm font-bold">{t(p.name)}</span>
+                  <Badge variant="outline" className="text-xs font-mono px-1 py-0">{p.gsm} g/m²</Badge>
+                  <Badge variant="outline" className="text-xs font-mono px-1 py-0">{p.thickness} mm</Badge>
                 </div>
-                {p.note && <p className="text-[10px] text-muted-foreground truncate mt-0.5">{p.note}</p>}
+                {p.note && <p className="text-sm text-muted-foreground mt-0.5">{t(p.note)}</p>}
               </div>
 
               {/* Acciones */}
-              <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-0.5 shrink-0">
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-6 w-6 rounded text-muted-foreground hover:text-foreground" onClick={() => handleEdit(p)}>
+                      <Button variant="ghost" size="icon" className="min-h-[44px] h-auto min-w-[44px] rounded text-muted-foreground hover:text-foreground" onClick={() => handleEdit(p)} aria-label={t("Editar")}>
                         <Pencil className="w-3 h-3" />
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent className="text-xs">Editar</TooltipContent>
+                    <TooltipContent className="text-xs">{t("Editar")}</TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-6 w-6 rounded text-muted-foreground hover:text-destructive" onClick={() => remove(p.id)}>
+                      <Button variant="ghost" size="icon" className="min-h-[44px] h-auto min-w-[44px] rounded text-muted-foreground hover:text-destructive" onClick={() => remove(p.id)} aria-label={t("Eliminar")}>
                         <Trash2 className="w-3 h-3" />
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent className="text-xs">Eliminar</TooltipContent>
+                    <TooltipContent className="text-xs">{t("Eliminar")}</TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
               </div>
@@ -133,38 +134,38 @@ export default function PaperPresetsPanel({ currentThickness, onApply }) {
               <Button
                 size="sm"
                 variant={applied === p.id ? "default" : "outline"}
-                className={`h-6 px-2 text-[10px] rounded-lg shrink-0 gap-1 transition-all ${applied === p.id ? "bg-green-600 text-white border-green-600" : "border-primary/40 text-primary hover:bg-primary/10"}`}
+                className={`min-h-[44px] h-auto px-2 text-xs rounded-lg shrink-0 gap-1 transition-all ${applied === p.id ? "bg-green-600 text-white border-green-600" : "border-primary/40 text-primary hover:bg-primary/10"}`}
                 onClick={() => handleApply(p)}
               >
                 {applied === p.id ? <Check className="w-3 h-3" /> : null}
-                {applied === p.id ? "¡Aplicado!" : "Aplicar"}
+                {applied === p.id ? t("¡Aplicado!") : t("Aplicar")}
               </Button>
             </div>
           ))}
 
           {presets.length === 0 && (
-            <p className="text-[11px] text-muted-foreground text-center py-3">Sin papeles guardados. Añade uno.</p>
+            <p className="text-xs text-muted-foreground text-center py-3">{t("Sin papeles guardados. Añade uno.")}</p>
           )}
         </div>
 
         {/* Formulario nuevo / edición */}
         {showForm && (
           <div className="border border-primary/20 rounded-xl bg-primary/5 p-3 space-y-2.5 mt-2">
-            <p className="text-[10px] font-semibold text-primary uppercase tracking-wider">
-              {editingId ? "Editar papel" : "Nuevo papel"}
+            <p className="text-xs font-semibold text-primary">
+              {editingId ? t("Editar papel") : t("Nuevo papel")}
             </p>
             <div className="grid grid-cols-2 gap-2">
               <div className="col-span-2">
-                <Label className="text-[10px] text-muted-foreground">Nombre</Label>
+                <Label className="text-base font-bold text-foreground">{t("Nombre")}</Label>
                 <Input
                   value={form.name}
                   onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                  placeholder="Ej: Couché satinado 135"
-                  className="mt-0.5 h-7 text-xs bg-background/60"
+                  placeholder={t("Ej: Couché satinado 135")}
+                  className="mt-0.5 min-h-[44px] h-auto text-xs bg-background/60"
                 />
               </div>
               <div>
-                <Label className="text-[10px] text-muted-foreground">Gramaje (g/m²)</Label>
+                <Label className="text-base font-bold text-foreground">{t("Gramaje (g/m²)")}</Label>
                 <Input
                   type="number"
                   min={40}
@@ -176,7 +177,7 @@ export default function PaperPresetsPanel({ currentThickness, onApply }) {
                 />
               </div>
               <div>
-                <Label className="text-[10px] text-muted-foreground">Grosor (mm)</Label>
+                <Label className="text-base font-bold text-foreground">{t("Grosor (mm)")}</Label>
                 <Input
                   type="number"
                   min={0.04}
@@ -189,21 +190,21 @@ export default function PaperPresetsPanel({ currentThickness, onApply }) {
                 />
               </div>
               <div className="col-span-2">
-                <Label className="text-[10px] text-muted-foreground">Nota (opcional)</Label>
+                <Label className="text-base font-bold text-foreground">{t("Nota (opcional)")}</Label>
                 <Input
                   value={form.note}
                   onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
-                  placeholder="Ej: Para interiores con fotos"
-                  className="mt-0.5 h-7 text-xs bg-background/60"
+                  placeholder={t("Ej: Para interiores con fotos")}
+                  className="mt-0.5 min-h-[44px] h-auto text-xs bg-background/60"
                 />
               </div>
             </div>
             <div className="flex gap-2 pt-1">
-              <Button size="sm" className="flex-1 h-7 text-xs rounded-lg" onClick={handleSave} disabled={!isValid}>
+              <Button size="sm" className="flex-1 min-h-[44px] h-auto text-xs rounded-lg" onClick={handleSave} disabled={!isValid}>
                 <Check className="w-3 h-3 mr-1" />
-                {editingId ? "Guardar cambios" : "Añadir papel"}
+                {editingId ? t("Guardar cambios") : t("Añadir papel")}
               </Button>
-              <Button size="sm" variant="ghost" className="h-7 text-xs rounded-lg px-3" onClick={handleCancel}>
+              <Button size="sm" variant="ghost" className="min-h-[44px] h-auto text-xs rounded-lg px-3" onClick={handleCancel} aria-label={t("Cancelar")}>
                 <X className="w-3 h-3" />
               </Button>
             </div>

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 /**
  * Asesor de papel: sugiere gramaje y tipo ideal según encuadernación y páginas.
  * Basado en estándares editoriales de la industria gráfica.
@@ -42,37 +43,37 @@ export function getPaperRecommendation(bindingMethod, totalPages, pagesPerSignat
       if (totalPages > 96) {
         return {
           level: "error",
-          title: "Demasiadas páginas para grapado",
-          message: `Con ${totalPages} páginas el grapado a caballete no es viable (máx. recomendado: 96 págs). El lomo se abrirá y las grapas no aguantarán.`,
+          title: t("Demasiadas páginas para grapado"),
+          message: t("Con {v0} páginas el grapado a caballete no es viable (máx. recomendado: 96 págs). El lomo se abrirá y las grapas no aguantarán.", { v0: totalPages }),
           suggestions: [
-            { ...PAPER_DB.find(p => p.id === "offset_80"), reason: "Mínimo posible para reducir grosor del lomo" },
-            { ...PAPER_DB.find(p => p.id === "book_70"), reason: "Papel libro ligero para minimizar problemas" },
+            { ...PAPER_DB.find(p => p.id === "offset_80"), reason: t("Mínimo posible para reducir grosor del lomo") },
+            { ...PAPER_DB.find(p => p.id === "book_70"), reason: t("Papel libro ligero para minimizar problemas") },
           ],
-          note: "Considera cambiar a encuadernación perfecta o cosido.",
+          note: t("Considera cambiar a encuadernación perfecta o cosido."),
           suggestedThickness: 0.09,
         };
       }
       if (totalPages > 64) {
         return {
           level: "warning",
-          title: "Cerca del límite para grapado",
-          message: `${totalPages} páginas es posible pero ajustado para grapado. Usa papel fino para evitar que el lomo reviente.`,
+          title: t("Cerca del límite para grapado"),
+          message: t("{v0} páginas es posible pero ajustado para grapado. Usa papel fino para evitar que el lomo reviente.", { v0: totalPages }),
           suggestions: [
-            { ...PAPER_DB.find(p => p.id === "book_70"), reason: "Ideal: ligero y manejable para grapado grueso" },
-            { ...PAPER_DB.find(p => p.id === "book_60"), reason: "Máxima ligereza si el libro tiene imagen en cada página" },
+            { ...PAPER_DB.find(p => p.id === "book_70"), reason: t("Ideal: ligero y manejable para grapado grueso") },
+            { ...PAPER_DB.find(p => p.id === "book_60"), reason: t("Máxima ligereza si el libro tiene imagen en cada página") },
           ],
-          note: "Papel de 70–80 g/m² es el más recomendado.",
+          note: t("Papel de 70–80 g/m² es el más recomendado."),
           suggestedThickness: 0.09,
         };
       }
       return {
         level: "ok",
-        title: "Grapado viable",
-        message: `${totalPages} páginas es un tamaño ideal para grapado a caballete.`,
+        title: t("Grapado viable"),
+        message: t("{v0} páginas es un tamaño ideal para grapado a caballete.", { v0: totalPages }),
         suggestions: [
-          { ...PAPER_DB.find(p => p.id === "offset_90"), reason: "Estándar para folletos y revistas finas" },
-          { ...PAPER_DB.find(p => p.id === "coated_90"), reason: "Si incluye fotografías o ilustraciones" },
-          { ...PAPER_DB.find(p => p.id === "offset_80"), reason: "Opción económica, muy habitual" },
+          { ...PAPER_DB.find(p => p.id === "offset_90"), reason: t("Estándar para folletos y revistas finas") },
+          { ...PAPER_DB.find(p => p.id === "coated_90"), reason: t("Si incluye fotografías o ilustraciones") },
+          { ...PAPER_DB.find(p => p.id === "offset_80"), reason: t("Opción económica, muy habitual") },
         ],
         note: null,
         suggestedThickness: 0.10,
@@ -86,37 +87,37 @@ export function getPaperRecommendation(bindingMethod, totalPages, pagesPerSignat
       if (totalPages < 48) {
         return {
           level: "warning",
-          title: "Lomo demasiado delgado para perfecta",
-          message: `Con ${totalPages} páginas el lomo estimado es ~${spineEstimatedMm.toFixed(1)} mm, insuficiente para encuadernación perfecta (mínimo recomendado: 5 mm / ~100 págs).`,
+          title: t("Lomo demasiado delgado para perfecta"),
+          message: t("Con {v0} páginas el lomo estimado es ~{v1} mm, insuficiente para encuadernación perfecta (mínimo recomendado: 5 mm / ~100 págs).", { v0: totalPages, v1: spineEstimatedMm.toFixed(1) }),
           suggestions: [
-            { ...PAPER_DB.find(p => p.id === "coated_115"), reason: "Mayor grosor por hoja para aumentar el lomo" },
-            { ...PAPER_DB.find(p => p.id === "uncoated_120"), reason: "Papel grueso para lomo más sólido" },
+            { ...PAPER_DB.find(p => p.id === "coated_115"), reason: t("Mayor grosor por hoja para aumentar el lomo") },
+            { ...PAPER_DB.find(p => p.id === "uncoated_120"), reason: t("Papel grueso para lomo más sólido") },
           ],
-          note: "Considera grapado a caballete para documentos tan cortos.",
+          note: t("Considera grapado a caballete para documentos tan cortos."),
           suggestedThickness: 0.12,
         };
       }
       if (totalPages > 400) {
         return {
           level: "warning",
-          title: "Libro muy pesado para encuadernación perfecta",
-          message: `Con ${totalPages} páginas el libro puede ser demasiado pesado. El pegamento hot-melt puede fallar con el tiempo.`,
+          title: t("Libro muy pesado para encuadernación perfecta"),
+          message: t("Con {v0} páginas el libro puede ser demasiado pesado. El pegamento hot-melt puede fallar con el tiempo.", { v0: totalPages }),
           suggestions: [
-            { ...PAPER_DB.find(p => p.id === "book_60"), reason: "Mínimo gramaje para reducir peso y grosor del lomo" },
-            { ...PAPER_DB.find(p => p.id === "book_70"), reason: "Balance óptimo peso/opacidad" },
+            { ...PAPER_DB.find(p => p.id === "book_60"), reason: t("Mínimo gramaje para reducir peso y grosor del lomo") },
+            { ...PAPER_DB.find(p => p.id === "book_70"), reason: t("Balance óptimo peso/opacidad") },
           ],
-          note: "Para libros >400 páginas se recomienda cosido (sewn).",
+          note: t("Para libros >400 páginas se recomienda cosido (sewn)."),
           suggestedThickness: 0.09,
         };
       }
       return {
         level: "ok",
-        title: "Encuadernación perfecta viable",
-        message: `${totalPages} páginas es adecuado. Lomo estimado: ~${spineEstimatedMm.toFixed(1)} mm.`,
+        title: t("Encuadernación perfecta viable"),
+        message: t("{v0} páginas es adecuado. Lomo estimado: ~{v1} mm.", { v0: totalPages, v1: spineEstimatedMm.toFixed(1) }),
         suggestions: [
-          { ...PAPER_DB.find(p => p.id === "offset_90"), reason: "Offset mejorado: buen balance para texto" },
-          { ...PAPER_DB.find(p => p.id === "coated_90"), reason: "Para libros con imágenes o ilustraciones" },
-          { ...PAPER_DB.find(p => p.id === "book_70"), reason: "Para novelas largas donde importa el peso" },
+          { ...PAPER_DB.find(p => p.id === "offset_90"), reason: t("Offset mejorado: buen balance para texto") },
+          { ...PAPER_DB.find(p => p.id === "coated_90"), reason: t("Para libros con imágenes o ilustraciones") },
+          { ...PAPER_DB.find(p => p.id === "book_70"), reason: t("Para novelas largas donde importa el peso") },
         ],
         note: null,
         suggestedThickness: 0.10,
@@ -129,38 +130,38 @@ export function getPaperRecommendation(bindingMethod, totalPages, pagesPerSignat
       if (totalPages < 32) {
         return {
           level: "warning",
-          title: "Pocos cuadernillos para cosido",
-          message: `Con ${totalPages} páginas hay muy pocos cuadernillos. El cosido es más eficiente y rentable con libros de más de 64 páginas.`,
+          title: t("Pocos cuadernillos para cosido"),
+          message: t("Con {v0} páginas hay muy pocos cuadernillos. El cosido es más eficiente y rentable con libros de más de 64 páginas.", { v0: totalPages }),
           suggestions: [
-            { ...PAPER_DB.find(p => p.id === "offset_100"), reason: "Papel de calidad que justifica el proceso de cosido" },
-            { ...PAPER_DB.find(p => p.id === "coated_90"), reason: "Para ilustraciones premium" },
+            { ...PAPER_DB.find(p => p.id === "offset_100"), reason: t("Papel de calidad que justifica el proceso de cosido") },
+            { ...PAPER_DB.find(p => p.id === "coated_90"), reason: t("Para ilustraciones premium") },
           ],
-          note: "Para libros tan cortos considera grapado o perfecta.",
+          note: t("Para libros tan cortos considera grapado o perfecta."),
           suggestedThickness: 0.11,
         };
       }
       if (totalPages > 400 && sheetsPerSig > 4) {
         return {
           level: "warning",
-          title: "Cuadernillos muy gruesos",
-          message: `Con ${sheetsPerSig} hojas/cuadernillo y ${totalPages} páginas, cada plica puede quedar rígida y difícil de coser. Reduce a 4 hojas (16 págs) por cuadernillo.`,
+          title: t("Cuadernillos muy gruesos"),
+          message: t("Con {v0} hojas/cuadernillo y {v1} páginas, cada plica puede quedar rígida y difícil de coser. Reduce a 4 hojas (16 págs) por cuadernillo.", { v0: sheetsPerSig, v1: totalPages }),
           suggestions: [
-            { ...PAPER_DB.find(p => p.id === "book_70"), reason: "Ligero para cuadernillos gruesos" },
-            { ...PAPER_DB.find(p => p.id === "offset_80"), reason: "Estándar económico para textos largos" },
+            { ...PAPER_DB.find(p => p.id === "book_70"), reason: t("Ligero para cuadernillos gruesos") },
+            { ...PAPER_DB.find(p => p.id === "offset_80"), reason: t("Estándar económico para textos largos") },
           ],
-          note: "Reduce páginas por cuadernillo a 16 para mejor manejo.",
+          note: t("Reduce páginas por cuadernillo a 16 para mejor manejo."),
           suggestedThickness: 0.09,
         };
       }
       return {
         level: "ok",
-        title: "Cosido: configuración excelente",
-        message: `${totalPages} páginas cosidas es la opción más duradera. Compatible con una amplia gama de gramajes.`,
+        title: t("Cosido: configuración excelente"),
+        message: t("{v0} páginas cosidas es la opción más duradera. Compatible con una amplia gama de gramajes.", { v0: totalPages }),
         suggestions: [
-          { ...PAPER_DB.find(p => p.id === "offset_90"), reason: "El más usado en libros cosidos de calidad editorial" },
-          { ...PAPER_DB.find(p => p.id === "offset_100"), reason: "Para libros de mayor presencia y opacidad" },
-          { ...PAPER_DB.find(p => p.id === "coated_90"), reason: "Para libros ilustrados cosidos" },
-          { ...PAPER_DB.find(p => p.id === "book_70"), reason: "Para novelas o libros de texto muy extensos" },
+          { ...PAPER_DB.find(p => p.id === "offset_90"), reason: t("El más usado en libros cosidos de calidad editorial") },
+          { ...PAPER_DB.find(p => p.id === "offset_100"), reason: t("Para libros de mayor presencia y opacidad") },
+          { ...PAPER_DB.find(p => p.id === "coated_90"), reason: t("Para libros ilustrados cosidos") },
+          { ...PAPER_DB.find(p => p.id === "book_70"), reason: t("Para novelas o libros de texto muy extensos") },
         ],
         note: null,
         suggestedThickness: 0.10,

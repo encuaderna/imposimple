@@ -4,6 +4,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { TECHNICAL_MARKS } from "@/lib/imposition-engine";
 import { Crosshair } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 export default function MarksConfigTable({ marksConfig, onMarksChange }) {
   const toggle = (key) => {
@@ -16,9 +17,9 @@ export default function MarksConfigTable({ marksConfig, onMarksChange }) {
     <Card className="border-border/50">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-medium flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
+          <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
             <Crosshair className="w-4 h-4" />
-            Marcas Técnicas
+            {t("Marcas Técnicas")}
           </CardTitle>
           <Badge variant="secondary" className="font-mono text-xs">
             {enabledCount}/{Object.keys(TECHNICAL_MARKS).length}
@@ -35,10 +36,10 @@ export default function MarksConfigTable({ marksConfig, onMarksChange }) {
             >
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium group-hover:text-foreground transition-colors">
-                  {mark.label}
+                  {t(mark.label)}
                 </p>
-                <p className="text-xs text-muted-foreground truncate">
-                  {mark.description}
+                <p className="text-sm text-muted-foreground">
+                  {t(mark.description)}
                 </p>
               </div>
               <Switch

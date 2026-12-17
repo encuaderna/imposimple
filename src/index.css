@@ -1,5 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
-@import url('https://fonts.cdnfonts.com/css/opendyslexic');
+/* ImpoSimple · Apps del taller
+   Paleta cálida del taller (crema, tinta suave) con ciruela como acento y salvia como apoyo.
+   Sin animaciones. Sin recursos externos: las letras están en /fonts (licencia SIL OFL). */
+@font-face{font-family:"Atkinson";src:url("/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Atkinson";src:url("/fonts/atkinson-hyperlegible-latin-400-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Atkinson";src:url("/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");font-weight:600 800;font-style:normal;font-display:swap}
+@font-face{font-family:"OpenDyslexic";src:url("/fonts/opendyslexic-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"OpenDyslexic";src:url("/fonts/opendyslexic-latin-700-normal.woff2") format("woff2");font-weight:600 800;font-display:swap}
 
 @tailwind base;
 @tailwind components;
@@ -7,111 +13,154 @@
 
 @layer base {
   :root {
-    --font-mono: 'Open Sans', sans-serif;
-    --font-sans: 'Inter', sans-serif;
-
-    /* ── Paleta calmante · modo claro ──────────────────────────────
-       Tono 1 · Lino frío:      hsl(215 18% 96%)  — fondo base
-       Tono 2 · Niebla azulada: hsl(215 14% 89%)  — bordes y superficies
-       Tono 3 · Pizarra media:  hsl(215 16% 52%)  — primario / acción
-       Tono 4 · Salvia fría:    hsl(185 18% 44%)  — acento secundario
-       Tono 5 · Carbón suave:   hsl(215 18% 22%)  — texto principal
-    ─────────────────────────────────────────────────────────────── */
-
-    --background: 215 18% 96%;
-    --foreground: 215 18% 22%;
-    --card: 215 20% 99%;
-    --card-foreground: 215 18% 22%;
-    --popover: 215 20% 99%;
-    --popover-foreground: 215 18% 22%;
-    --primary: 215 28% 42%;
-    --primary-foreground: 215 20% 97%;
-    --secondary: 215 14% 90%;
-    --secondary-foreground: 215 18% 28%;
-    --muted: 215 14% 92%;
-    --muted-foreground: 215 12% 48%;
-    --accent: 185 18% 40%;
-    --accent-foreground: 185 20% 97%;
-    --destructive: 4 45% 48%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 215 14% 87%;
-    --input: 215 14% 87%;
-    --ring: 215 28% 42%;
-    --chart-1: 215 28% 42%;
-    --chart-2: 185 18% 40%;
-    --chart-3: 240 18% 54%;
-    --chart-4: 195 20% 46%;
-    --chart-5: 4 45% 48%;
-    --radius: 0.625rem;
-    --sidebar-background: 215 22% 18%;
-    --sidebar-foreground: 215 14% 82%;
-    --sidebar-primary: 215 28% 58%;
-    --sidebar-primary-foreground: 215 20% 97%;
-    --sidebar-accent: 215 20% 24%;
-    --sidebar-accent-foreground: 215 14% 88%;
-    --sidebar-border: 215 18% 26%;
-    --sidebar-ring: 215 28% 52%;
+    --font-sans: "Atkinson", system-ui, sans-serif;
+    --font-mono: "Atkinson", ui-monospace, monospace;
+    --radius: 0.75rem;
+    --escala: 1;
+    --interlinea: 1.6;
+    --espaciado-letras: 0;
+    color-scheme: light;
   }
-
-  .dark {
-    /* ── Paleta calmante · modo oscuro ──────────────────────────────
-       Tono 1 · Antracita profundo: hsl(215 20% 10%)  — fondo base
-       Tono 2 · Pizarra oscura:     hsl(215 18% 15%)  — superficies / cards
-       Tono 3 · Pizarra clara:      hsl(215 24% 58%)  — primario / acción
-       Tono 4 · Salvia apagada:     hsl(185 16% 50%)  — acento secundario
-       Tono 5 · Perla grisácea:     hsl(215 14% 84%)  — texto principal
-    ─────────────────────────────────────────────────────────────── */
-
-    --background: 215 20% 10%;
-    --foreground: 215 14% 84%;
-    --card: 215 18% 13%;
-    --card-foreground: 215 14% 84%;
-    --popover: 215 18% 13%;
-    --popover-foreground: 215 14% 84%;
-    --primary: 215 24% 58%;
-    --primary-foreground: 215 20% 10%;
-    --secondary: 215 16% 18%;
-    --secondary-foreground: 215 14% 78%;
-    --muted: 215 16% 16%;
-    --muted-foreground: 215 10% 54%;
-    --accent: 185 16% 46%;
-    --accent-foreground: 215 20% 10%;
-    --destructive: 4 40% 52%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 215 16% 20%;
-    --input: 215 16% 20%;
-    --ring: 215 24% 52%;
-    --chart-1: 215 24% 58%;
-    --chart-2: 185 16% 50%;
-    --chart-3: 240 16% 60%;
-    --chart-4: 195 18% 52%;
-    --chart-5: 4 40% 52%;
-    --sidebar-background: 215 22% 7%;
-    --sidebar-foreground: 215 14% 80%;
-    --sidebar-primary: 215 24% 58%;
-    --sidebar-primary-foreground: 215 20% 10%;
-    --sidebar-accent: 215 18% 14%;
-    --sidebar-accent-foreground: 215 14% 84%;
-    --sidebar-border: 215 16% 18%;
-    --sidebar-ring: 215 24% 52%;
+  html.dark { color-scheme: dark; }
+  :root {
+    --background: 40 29% 94%;
+    --foreground: 36 6% 15%;
+    --card: 40 43% 97%;
+    --card-foreground: var(--foreground);
+    --popover: 40 43% 97%;
+    --popover-foreground: var(--foreground);
+    --primary: 292 19% 37%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 39 30% 91%;
+    --secondary-foreground: 36 6% 15%;
+    --muted: 39 30% 91%;
+    --muted-foreground: 35 7% 32%;
+    --accent: 137 15% 36%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 7 54% 39%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 37 19% 77%;
+    --input: 35 9% 51%;
+    --ring: 212 69% 39%;
+    --primary-claro: 294 23% 91%;
   }
+  html.dark {
+    --background: 40 6% 10%;
+    --foreground: 37 30% 89%;
+    --card: 30 6% 14%;
+    --card-foreground: var(--foreground);
+    --popover: 30 6% 14%;
+    --popover-foreground: var(--foreground);
+    --primary: 292 25% 76%;
+    --primary-foreground: 290 19% 13%;
+    --secondary: 30 7% 17%;
+    --secondary-foreground: 37 30% 89%;
+    --muted: 30 7% 17%;
+    --muted-foreground: 37 14% 70%;
+    --accent: 133 16% 67%;
+    --accent-foreground: 150 23% 10%;
+    --destructive: 9 64% 73%;
+    --destructive-foreground: 40 6% 10%;
+    --border: 33 9% 25%;
+    --input: 35 7% 46%;
+    --ring: 214 100% 78%;
+    --primary-claro: 291 13% 21%;
+  }
+  html[data-contraste="suave"] {
+    --background: 39 23% 88%;
+    --card: 38 26% 92%;
+    --card-foreground: var(--foreground);
+    --popover: 38 26% 92%;
+    --popover-foreground: var(--foreground);
+    --secondary: 38 22% 85%;
+    --muted: 38 22% 85%;
+    --border: 36 17% 72%;
+  }
+  html.dark[data-contraste="suave"] {
+    --background: 30 3% 13%;
+    --card: 40 4% 16%;
+    --card-foreground: var(--foreground);
+    --popover: 40 4% 16%;
+    --popover-foreground: var(--foreground);
+    --secondary: 36 5% 19%;
+    --muted: 36 5% 19%;
+    --foreground: 37 17% 82%;
+    --border: 36 7% 27%;
+  }
+  html[data-contraste="alto"] {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: var(--foreground);
+    --popover: 0 0% 100%;
+    --popover-foreground: var(--foreground);
+    --primary: 290 29% 20%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 12%;
+    --accent: 138 33% 18%;
+    --accent-foreground: 0 0% 100%;
+    --border: 0 0% 0%;
+    --input: 0 0% 0%;
+    --ring: 220 100% 38%;
+    --primary-claro: 294 28% 93%;
+  }
+  html.dark[data-contraste="alto"] {
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 0%;
+    --card-foreground: var(--foreground);
+    --popover: 0 0% 0%;
+    --popover-foreground: var(--foreground);
+    --primary: 294 45% 91%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 8%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 8%;
+    --muted-foreground: 0 0% 93%;
+    --accent: 132 57% 86%;
+    --accent-foreground: 0 0% 0%;
+    --border: 0 0% 100%;
+    --input: 0 0% 100%;
+    --ring: 47 100% 65%;
+    --primary-claro: 291 17% 15%;
+  }
+  html[data-fuente="dislexia"] { --font-sans: "OpenDyslexic", "Atkinson", sans-serif; --font-mono: "OpenDyslexic", monospace; --espaciado-letras: .02em; }
+  html[data-fuente="sistema"] { --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --font-mono: ui-monospace, monospace; }
+  html[data-interlinea="amplia"] { --interlinea: 1.95; }
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  *, *::before, *::after {
+    @apply border-border;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
     -webkit-tap-highlight-color: transparent;
-    user-select: none;
   }
-  
   html {
+    font-size: calc(18px * var(--escala));
+    -webkit-text-size-adjust: 100%;
     overscroll-behavior: none;
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
   }
-  
   body {
     @apply bg-background text-foreground font-sans;
+    line-height: var(--interlinea);
+    letter-spacing: var(--espaciado-letras);
     overscroll-behavior: none;
+    padding-bottom: env(safe-area-inset-bottom);
   }
+  :focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; border-radius: 4px; }
+  a { text-underline-offset: .18em; }
+  /* modo enfoque: oculta lo accesorio */
+  html[data-enfoque="si"] .ocultar-en-enfoque { display: none !important; }
+  .saltar { position: absolute; left: .5rem; top: -4rem; z-index: 100; background: hsl(var(--card)); color: hsl(var(--foreground)); padding: .6rem 1rem; border: 2px solid hsl(var(--ring)); }
+  .saltar:focus { top: .5rem; }
+}
+
+@media print {
+  header, nav, .no-imprimir { display: none !important; }
+  body { background: #fff; color: #000; }
 }

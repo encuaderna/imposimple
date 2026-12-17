@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { t, fecha } from "@/lib/i18n";
 
 /**
  * Panel de gestión completa de proyectos.
@@ -42,16 +43,16 @@ export default function ProjectsPanel({
 
   const handleSaveProject = async (name) => {
     if (!name.trim()) {
-      toast.error("El nombre del proyecto no puede estar vacío");
+      toast.error(t("El nombre del proyecto no puede estar vacío"));
       return;
     }
     setSaving(true);
     try {
       await onSaveCurrentProject(name);
       setShowSaveDialog(false);
-      toast.success(`Proyecto "${name}" guardado (privado)`);
+      toast.success(t("Proyecto «{n}» guardado en este dispositivo", { n: name }));
     } catch (e) {
-      toast.error("Error guardando proyecto");
+      toast.error(t("Error guardando proyecto"));
     } finally {
       setSaving(false);
     }
@@ -59,7 +60,7 @@ export default function ProjectsPanel({
 
   const handleRename = async (id, name) => {
     if (!name.trim()) {
-      toast.error("El nombre no puede estar vacío");
+      toast.error(t("El nombre no puede estar vacío"));
       return;
     }
     setSaving(true);
@@ -68,9 +69,9 @@ export default function ProjectsPanel({
       setShowRenameDialog(false);
       setRenamingProjectId(null);
       setNewName("");
-      toast.success("Proyecto renombrado");
+      toast.success(t("Proyecto renombrado"));
     } catch (e) {
-      toast.error("Error renombrando proyecto");
+      toast.error(t("Error renombrando proyecto"));
     } finally {
       setSaving(false);
     }
@@ -80,9 +81,9 @@ export default function ProjectsPanel({
     setSaving(true);
     try {
       await onDuplicateProject(id);
-      toast.success("Proyecto duplicado");
+      toast.success(t("Proyecto duplicado"));
     } catch (e) {
-      toast.error("Error duplicando proyecto");
+      toast.error(t("Error duplicando proyecto"));
     } finally {
       setSaving(false);
     }
@@ -97,12 +98,12 @@ export default function ProjectsPanel({
     a.download = `${project.name.replace(/\s+/g, "-").toLowerCase()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success("Proyecto exportado");
+    toast.success(t("Proyecto exportado"));
   };
 
   const handleLoad = (project) => {
     onLoadProject(project);
-    toast.success(`Proyecto "${project.name}" cargado`);
+    toast.success(t("Proyecto «{n}» cargado", { n: project.name }));
   };
 
   return (
@@ -111,9 +112,9 @@ export default function ProjectsPanel({
       <Card className="border-border/50">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-sm font-medium flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
+            <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
               <FolderOpen className="w-4 h-4" />
-              Mis Proyectos
+              {t("Mis Proyectos")}
             </CardTitle>
             <Button
               size="sm"
@@ -121,7 +122,7 @@ export default function ProjectsPanel({
               className="text-xs gap-1.5 rounded-xl bg-primary hover:bg-primary/90"
             >
               <Plus className="w-3.5 h-3.5" />
-              Guardar actual
+              {t("Guardar actual")}
             </Button>
           </div>
         </CardHeader>
@@ -131,18 +132,18 @@ export default function ProjectsPanel({
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
             <Input
-              placeholder="Buscar proyectos..."
+              placeholder={t("Buscar proyectos...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-8 h-8 text-xs bg-background/50"
+              className="pl-8 min-h-[44px] h-auto text-xs bg-background/50"
             />
           </div>
 
           {/* Indicador de privacidad */}
           {projects.length > 0 && (
-            <div className="flex items-center gap-1.5 px-2 py-1.5 bg-primary/10 border border-primary/20 rounded-lg text-[10px] text-primary">
+            <div className="flex items-center gap-1.5 px-2 py-1.5 bg-primary/10 border border-primary/20 rounded-lg text-xs text-primary">
               <Lock className="w-3 h-3" />
-              <span>Solo tú ves tus proyectos</span>
+              <span>{t("Tus proyectos quedan solo en este dispositivo")}</span>
             </div>
           )}
 
@@ -150,12 +151,12 @@ export default function ProjectsPanel({
           {projects.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <FolderOpen className="w-8 h-8 text-muted-foreground/30 mb-2" />
-              <p className="text-xs font-medium text-muted-foreground">No hay proyectos guardados</p>
-              <p className="text-[10px] text-muted-foreground/60 mt-1">Guarda tu configuración actual para reutilizarla después</p>
+              <p className="text-xs font-medium text-muted-foreground">{t("No hay proyectos guardados")}</p>
+              <p className="text-xs text-muted-foreground/60 mt-1">{t("Guarda tu configuración actual para reutilizarla después")}</p>
             </div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-6 text-xs text-muted-foreground">
-              Sin resultados para "{searchTerm}"
+              {t("Sin resultados para «{q}»", { q: searchTerm })}
             </div>
           ) : (
             <div className="space-y-2 max-h-[400px] overflow-y-auto">
@@ -176,33 +177,34 @@ export default function ProjectsPanel({
                       <p className="text-xs font-semibold truncate text-foreground">
                         {project.name}
                         {isCurrentProject && (
-                          <Badge className="ml-2 text-[9px] h-5 px-1.5 bg-primary/20 text-primary border-primary/30">
-                            Actual
+                          <Badge className="ml-2 text-xs h-5 px-1.5 bg-primary/20 text-primary border-primary/30">
+                            {t("Actual")}
                           </Badge>
                         )}
                       </p>
-                      <div className="flex items-center gap-3 mt-1 text-[10px] text-muted-foreground">
+                      <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
-                          {project.updated_date ? new Date(project.updated_date).toLocaleDateString("es-ES") : "—"}
+                          {project.updated_date ? fecha(project.updated_date) : "—"}
                         </span>
                         <span>
-                          {project.config?.totalPages || 0} págs
+                          {t("{n} págs.", { n: project.config?.totalPages || 0 })}
                         </span>
                         <span>
-                          {project.summary?.totalSignatures || 0} cuads
+                          {t("{n} cuadernillos", { n: project.summary?.totalSignatures || 0 })}
                         </span>
                       </div>
                     </div>
 
                     {/* Botones de acción */}
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="flex items-center gap-1 shrink-0">
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-7 w-7"
+                        className="h-11 w-11"
+                        aria-label={t(t("Cargar proyecto"))}
                         onClick={() => handleLoad(project)}
-                        title="Cargar proyecto"
+                        title={t("Cargar proyecto")}
                       >
                         <Download className="w-3.5 h-3.5" />
                       </Button>
@@ -212,7 +214,8 @@ export default function ProjectsPanel({
                           <Button
                             size="icon"
                             variant="ghost"
-                            className="h-7 w-7"
+                            className="h-11 w-11"
+                            aria-label={t("Más acciones")}
                           >
                             <MoreVertical className="w-3.5 h-3.5" />
                           </Button>
@@ -227,7 +230,7 @@ export default function ProjectsPanel({
                             className="text-xs gap-2"
                           >
                             <Settings className="w-3.5 h-3.5" />
-                            Renombrar
+                            {t("Renombrar")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => handleDuplicate(project.id)}
@@ -235,23 +238,23 @@ export default function ProjectsPanel({
                             className="text-xs gap-2"
                           >
                             <Copy className="w-3.5 h-3.5" />
-                            Duplicar
+                            {t("Duplicar")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => handleExport(project)}
                             className="text-xs gap-2"
                           >
                             <Upload className="w-3.5 h-3.5" />
-                            Exportar
+                            {t("Exportar")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={async () => {
                               setDeleting(project.id);
                               try {
                                 await onDeleteProject(project.id);
-                                toast.success("Proyecto eliminado");
+                                toast.success(t("Proyecto eliminado"));
                               } catch (e) {
-                                toast.error("Error eliminando proyecto");
+                                toast.error(t("Error eliminando proyecto"));
                               } finally {
                                 setDeleting(null);
                               }
@@ -264,7 +267,7 @@ export default function ProjectsPanel({
                             ) : (
                               <Trash2 className="w-3.5 h-3.5" />
                             )}
-                            Eliminar
+                            {t("Eliminar")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -281,16 +284,16 @@ export default function ProjectsPanel({
       <Dialog open={showSaveDialog} onOpenChange={setShowSaveDialog}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle className="text-sm">Guardar proyecto actual</DialogTitle>
+            <DialogTitle className="text-sm">{t("Guardar proyecto actual")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3 py-3">
             <div>
-              <label className="text-xs font-medium text-muted-foreground">Nombre del proyecto</label>
+              <label className="text-xs font-medium text-muted-foreground">{t("Nombre del proyecto")}</label>
               <Input
                 defaultValue={currentProjectName || ""}
                 onChange={(e) => setNewName(e.target.value)}
-                placeholder="Mi proyecto..."
-                className="mt-1 text-xs h-8"
+                placeholder={t("Mi proyecto...")}
+                className="mt-1 text-xs min-h-[44px] h-auto"
                 autoFocus
               />
             </div>
@@ -302,7 +305,7 @@ export default function ProjectsPanel({
               onClick={() => setShowSaveDialog(false)}
               className="text-xs rounded-xl"
             >
-              Cancelar
+              {t("Cancelar")}
             </Button>
             <Button
               size="sm"
@@ -313,10 +316,10 @@ export default function ProjectsPanel({
               {saving ? (
                 <>
                   <Loader2 className="w-3 h-3 animate-spin mr-1.5" />
-                  Guardando...
+                  {t("Guardando...")}
                 </>
               ) : (
-                "Guardar"
+                t("Guardar")
               )}
             </Button>
           </DialogFooter>
@@ -327,16 +330,16 @@ export default function ProjectsPanel({
       <Dialog open={showRenameDialog} onOpenChange={setShowRenameDialog}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle className="text-sm">Renombrar proyecto</DialogTitle>
+            <DialogTitle className="text-sm">{t("Renombrar proyecto")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3 py-3">
             <div>
-              <label className="text-xs font-medium text-muted-foreground">Nuevo nombre</label>
+              <label className="text-xs font-medium text-muted-foreground">{t("Nuevo nombre")}</label>
               <Input
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                placeholder="Nuevo nombre..."
-                className="mt-1 text-xs h-8"
+                placeholder={t("Nuevo nombre...")}
+                className="mt-1 text-xs min-h-[44px] h-auto"
                 autoFocus
               />
             </div>
@@ -348,7 +351,7 @@ export default function ProjectsPanel({
               onClick={() => setShowRenameDialog(false)}
               className="text-xs rounded-xl"
             >
-              Cancelar
+              {t("Cancelar")}
             </Button>
             <Button
               size="sm"
@@ -359,7 +362,7 @@ export default function ProjectsPanel({
               {saving ? (
                 <>
                   <Loader2 className="w-3 h-3 animate-spin mr-1.5" />
-                  Renombrando...
+                  {t("Renombrando...")}
                 </>
               ) : (
                 "Renombrar"

@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Eye, Grid3X3, Zap } from "lucide-react";
 import { PAGE_SIZES } from "@/lib/imposition-engine";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Vista previa visual en tiempo real de cómo quedan las páginas en la hoja física.
@@ -27,22 +28,22 @@ export default function RealtimeImpositionPreview({ config, imposition, marksCon
     <Card className="border-border/50 overflow-hidden">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
-          <CardTitle className="text-sm font-medium flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
+          <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
             <Eye className="w-4 h-4" />
-            Preview de imposición
+            {t("Preview de imposición")}
           </CardTitle>
-          <div className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
             <Zap className="w-3 h-3 text-primary" />
-            <span>Actualización en tiempo real</span>
+            <span>{t("Actualización en tiempo real")}</span>
           </div>
         </div>
       </CardHeader>
 
       <CardContent className="space-y-3">
         {/* Info summary */}
-        <div className="flex flex-wrap gap-2 text-[10px]">
-          <Badge variant="outline">1ª hoja · C{firstSig.signatureNumber}</Badge>
-          <Badge variant="outline">Págs. {firstSheet.front.left?.label || "—"}–{firstSheet.front.right?.label || "—"}</Badge>
+        <div className="flex flex-wrap gap-2 text-xs">
+          <Badge variant="outline">{t("1ª hoja · C{n}", { n: firstSig.signatureNumber })}</Badge>
+          <Badge variant="outline">{t("Págs. {a}–{b}", { a: firstSheet.front.left?.label || "—", b: firstSheet.front.right?.label || "—" })}</Badge>
           {firstSheet.creep > 0 && (
             <Badge className="bg-primary/10 text-primary border-primary/20">
               creep: {firstSheet.creep} mm
@@ -76,7 +77,7 @@ export default function RealtimeImpositionPreview({ config, imposition, marksCon
                 page={firstSheet.front.left}
                 isLeft={true}
                 creep={firstSheet.creep}
-                position="IZQ"
+                position={t("IZQ")}
                 signatureNumber={firstSig.signatureNumber}
               />
               {/* Página derecha (frente) */}
@@ -84,7 +85,7 @@ export default function RealtimeImpositionPreview({ config, imposition, marksCon
                 page={firstSheet.front.right}
                 isLeft={false}
                 creep={firstSheet.creep}
-                position="DER"
+                position={t("DER")}
                 signatureNumber={firstSig.signatureNumber}
               />
             </div>
@@ -97,28 +98,28 @@ export default function RealtimeImpositionPreview({ config, imposition, marksCon
         </div>
 
         {/* Info adicional */}
-        <div className="grid grid-cols-3 gap-2 text-[10px] bg-muted/30 rounded-lg p-2">
+        <div className="grid grid-cols-3 gap-2 text-xs bg-muted/30 rounded-lg p-2">
           <div className="text-center">
-            <span className="font-mono text-muted-foreground">Grosor papel</span>
+            <span className="font-mono text-muted-foreground">{t("Grosor papel")}</span>
             <p className="font-semibold text-foreground">{config.paperThickness} mm</p>
           </div>
           <div className="text-center border-x border-border/30">
-            <span className="font-mono text-muted-foreground">Creep total</span>
+            <span className="font-mono text-muted-foreground">{t("Creep total")}</span>
             <p className="font-semibold text-foreground">{firstSheet.creep} mm</p>
           </div>
           <div className="text-center">
-            <span className="font-mono text-muted-foreground">Método</span>
+            <span className="font-mono text-muted-foreground">{t("Método")}</span>
             <p className="font-semibold text-foreground capitalize">
-              {config.bindingMethod === "saddle_stitch" ? "Grapado" : config.bindingMethod === "perfect_bind" ? "Perfecta" : "Cosido"}
+              {config.bindingMethod === "saddle_stitch" ? t("Grapado") : config.bindingMethod === "perfect_bind" ? t("Perfecta") : t("Cosido")}
             </p>
           </div>
         </div>
 
         {/* Nota educativa */}
-        <div className="text-[10px] text-muted-foreground flex gap-2 bg-primary/5 border border-primary/15 rounded-lg p-2">
+        <div className="text-xs text-muted-foreground flex gap-2 bg-primary/5 border border-primary/15 rounded-lg p-2">
           <Grid3X3 className="w-3 h-3 shrink-0 mt-0.5" />
           <span>
-            Esta vista muestra la <strong>primera hoja del primer cuadernillo</strong>. Actualízala cambiando parámetros de páginas, encuadernación o grosor.
+            {t("Esta vista muestra la primera hoja del primer cuadernillo. Se actualiza al cambiar páginas, encuadernación o grosor.")}
           </span>
         </div>
       </CardContent>
@@ -160,19 +161,19 @@ function FrontPageCell({ page, isLeft, creep, position, signatureNumber }) {
           "font-mono font-bold transition-all",
           isEmpty ? "text-2xl text-slate-300 dark:text-slate-600" : "text-3xl text-slate-700 dark:text-slate-200"
         )}>
-          {page?.label || "—"}
+          {page?.isBlank ? "—" : page?.label || "—"}
         </div>
         <div className={cn(
-          "text-[8px] font-mono mt-1",
+          "text-xs font-mono mt-1",
           isEmpty ? "text-slate-300 dark:text-slate-600" : "text-muted-foreground/60"
         )}>
-          {isEmpty ? "BLANCO" : `FRENTE ${position}`}
+          {isEmpty ? t("BLANCO") : t("FRENTE {p}", { p: position })}
         </div>
       </div>
 
       {/* Indicador creep en esquina */}
       {creepPx > 0 && !isEmpty && (
-        <div className="absolute bottom-2 text-[8px] font-mono text-primary/50" style={{ [isLeft ? "right" : "left"]: 4 }}>
+        <div className="absolute bottom-2 text-xs font-mono text-primary/50" style={{ [isLeft ? "right" : "left"]: 4 }}>
           ←{creep}mm
         </div>
       )}
