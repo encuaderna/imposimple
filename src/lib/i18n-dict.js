@@ -2183,5 +2183,17 @@ export const DICT = {
 "Activo": [
 "On",
 "Ativo"
+],
+"El total de páginas se cambió a mano en «Documento».": [
+"The total number of pages was changed by hand in “Document”.",
+"O total de páginas foi alterado à mão em “Documento”."
+],
+"Calza justo en cuadernillos de {p} páginas.": [
+"Fits exactly into {p}-page signatures.",
+"Cabe exatamente em cadernos de {p} páginas."
+],
+"Para completar cuadernillos de {p} páginas se añadirán {n} página(s) en blanco al final.": [
+"To complete {p}-page signatures, {n} blank page(s) will be added at the end.",
+"Para completar cadernos de {p} páginas, serão adicionadas {n} página(s) em branco no final."
 ]
 };

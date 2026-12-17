@@ -13,7 +13,7 @@ async function getPdfPageCount(file) {
   return pdf.numPages;
 }
 
-export default function PdfUploadZone({ pdfFile, onPdfChange, onPageCountDetected }) {
+export default function PdfUploadZone({ pdfFile, onPdfChange, onPageCountDetected, pagesPerSig, autoBlanks, configPages }) {
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -96,18 +96,21 @@ export default function PdfUploadZone({ pdfFile, onPdfChange, onPageCountDetecte
                 <span className="font-mono font-medium">{pageCount}</span>
               </div>
               <div className="flex items-center gap-1.5 text-xs pt-1.5 border-t border-border/40">
-                {pageCount % 4 === 0 ? (
+                {/* El aviso usa el mismo cálculo que la imposición: completa el último cuadernillo */}
+                {configPages !== pageCount || autoBlanks == null ? (
+                  <span className="text-muted-foreground">{t("El total de páginas se cambió a mano en «Documento».")}</span>
+                ) : autoBlanks === 0 ? (
                   <>
                     <CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" />
                     <span className="text-green-600 dark:text-green-400 font-medium">
-                      {t("Múltiplo de 4 — listo para cuadernillos")}
+                      {t("Calza justo en cuadernillos de {p} páginas.", { p: pagesPerSig })}
                     </span>
                   </>
                 ) : (
                   <>
                     <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                     <span className="text-amber-600 dark:text-amber-400">
-                      {t("No es múltiplo de 4: se añadirán {n} página(s) en blanco", { n: 4 - (pageCount % 4) })}
+                      {t("Para completar cuadernillos de {p} páginas se añadirán {n} página(s) en blanco al final.", { p: pagesPerSig, n: autoBlanks })}
                     </span>
                   </>
                 )}

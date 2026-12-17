@@ -120,7 +120,10 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
           <CollapsibleContent className="data-[state=open]:animate-in data-[state=closed]:animate-out">
             <Card className="border-primary/30 bg-primary/5 rounded-t-none border-t-0">
         <CardContent className="space-y-2">
-          <PdfUploadZone pdfFile={pdfFile} onPdfChange={onPdfChange} onPageCountDetected={(n) => onConfigChange({ ...config, totalPages: n })} />
+          <PdfUploadZone pdfFile={pdfFile} onPdfChange={onPdfChange} onPageCountDetected={(n) => onConfigChange({ ...config, totalPages: n })}
+            pagesPerSig={imposition?.config?.resolvedPagesPerSig}
+            autoBlanks={imposition ? imposition.padding.blankEnd - (config.blankPagesEnd || 0) : null}
+            configPages={config.totalPages} />
               <EduNote>
                 {t("Aquí subes el libro o documento que quieres imprimir. El sistema lo va a dividir automáticamente en cuadernillos numerados (1, 2, 3…) listos para doblar y coser.")}
               </EduNote>
