@@ -3,6 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Eye, ChevronLeft, ChevronRight } from "lucide-react";
 import { t } from "@/lib/i18n";
 
+const lbl = (x) => (x == null ? t("B") : x === "BLANCO" ? t("BLANCO") : x);
+
 /**
  * Mini diagrama SVG de la imposición de un cuadernillo.
  * Muestra el orden de las páginas en cada hoja física (frente/dorso).
@@ -51,14 +53,14 @@ export default function SignatureImpositionPreview({ imposition }) {
       </CardHeader>
       <CardContent>
         <p className="text-xs text-muted-foreground mb-3">
-          {t("Cuadernillo {n}", { n: sig.signatureIndex + 1 })} · {t("Págs. {a}–{b}", { a: sig.startPage, b: sig.endPage })} · {sheets.length === 1 ? t("1 hoja") : t("{n} hojas", { n: sheets.length })}
+          {t("Cuadernillo {n}", { n: sig.signatureNumber })} · {t("Págs. {a}–{b}", { a: lbl(sig.pageRange.first), b: lbl(sig.pageRange.last) })} · {sheets.length === 1 ? t("1 hoja") : t("{n} hojas", { n: sheets.length })}
         </p>
         <div className="space-y-2">
           {sheets.map((sheet, sheetIdx) => (
             <SheetDiagram key={sheetIdx} sheet={sheet} sheetIdx={sheetIdx} />
           ))}
         </div>
-        <p className="text-xs text-muted-foreground/60 mt-3 text-center italic">
+        <p className="text-xs text-muted-foreground mt-3 text-center italic">
           {t("Frente (izq.) y dorso (der.) de cada hoja al doblar")}
         </p>
       </CardContent>
@@ -66,11 +68,12 @@ export default function SignatureImpositionPreview({ imposition }) {
   );
 }
 
-function PageRect({ page, isBlank }) {
-  const label = isBlank ? t("B") : String(page);
-  const bgColor = isBlank ? "#e2e8f0" : "hsl(215 28% 42% / 0.12)";
-  const textColor = isBlank ? "#94a3b8" : "hsl(215 18% 22%)";
-  const borderColor = isBlank ? "#cbd5e1" : "hsl(215 28% 42% / 0.4)";
+function PageRect({ page }) {
+  const isBlank = !page || page.isBlank;
+  const label = isBlank ? t("B") : page.label;
+  const bgColor = isBlank ? "hsl(var(--muted))" : "hsl(var(--card))";
+  const textColor = isBlank ? "hsl(var(--muted-foreground))" : "hsl(var(--foreground))";
+  const borderColor = "hsl(var(--muted-foreground))";
 
   return (
     <g>
@@ -86,7 +89,7 @@ function PageRect({ page, isBlank }) {
         {label}
       </text>
       {isBlank && (
-        <text x="18" y="40" textAnchor="middle" fontSize="7" fill="#94a3b8" fontFamily="sans-serif">
+        <text x="18" y="40" textAnchor="middle" fontSize="9" fill="hsl(var(--muted-foreground))" fontFamily="sans-serif">
           {t("blanco")}
         </text>
       )}
@@ -95,13 +98,12 @@ function PageRect({ page, isBlank }) {
 }
 
 function SheetDiagram({ sheet, sheetIdx }) {
-  const SHEET_W = 130;
-  const SHEET_H = 60;
+  const SHEET_H = 68;
   const PAGE_W = 36;
   const PAGE_H = 48;
   const GAP = 6;
   const PAD_X = 12;
-  const PAD_Y = 6;
+  const PAD_Y = 16;
 
   // front: left page | right page
   // back:  left page | right page
@@ -110,44 +112,47 @@ function SheetDiagram({ sheet, sheetIdx }) {
   const backLeft = sheet.back?.left;
   const backRight = sheet.back?.right;
 
+  const cara = (l, d) => `${l && !l.isBlank ? l.label : t("BLANCO")}, ${d && !d.isBlank ? d.label : t("BLANCO")}`;
+  const desc = `${t("Hoja {n}", { n: sheetIdx + 1 })}. ${t("Frente")}: ${cara(frontLeft, frontRight)}${sheet.back ? `. ${t("Dorso")}: ${cara(backLeft, backRight)}` : ""}`;
+
   const TOTAL_W = PAD_X * 2 + (PAGE_W * 2 + GAP) * 2 + 24; // two sides + arrow gap
 
   return (
     <div className="flex flex-col gap-0.5">
-      <p className="text-xs font-mono text-muted-foreground/70 pl-1">
-        Hoja {sheetIdx + 1} {sheet.creep > 0 ? `· creep ${sheet.creep.toFixed(2)}mm` : ""}
+      <p className="text-xs font-mono text-muted-foreground pl-1">
+        {t("Hoja {n}", { n: sheetIdx + 1 })} {sheet.creep > 0 ? `· creep ${sheet.creep.toFixed(2)}mm` : ""}
       </p>
       <div className="overflow-x-auto">
-        <svg width={TOTAL_W} height={SHEET_H} viewBox={`0 0 ${TOTAL_W} ${SHEET_H}`} className="block">
+        <svg width={TOTAL_W} height={SHEET_H} viewBox={`0 0 ${TOTAL_W} ${SHEET_H}`} className="block" role="img" aria-label={desc}>
           {/* FRENTE */}
-          <text x={PAD_X + PAGE_W} y="9" textAnchor="middle" fontSize="7" fill="#64748b" fontFamily="sans-serif">
-            FRENTE
+          <text x={PAD_X + PAGE_W} y="9" textAnchor="middle" fontSize="9" fill="hsl(var(--muted-foreground))" fontFamily="sans-serif">
+            {t("Frente")}
           </text>
           {/* front left page */}
           <g transform={`translate(${PAD_X}, ${PAD_Y})`}>
-            <PageRect page={frontLeft} isBlank={!frontLeft} />
+            <PageRect page={frontLeft} />
           </g>
           {/* front right page */}
           <g transform={`translate(${PAD_X + PAGE_W + GAP}, ${PAD_Y})`}>
-            <PageRect page={frontRight} isBlank={!frontRight} />
+            <PageRect page={frontRight} />
           </g>
 
+          {sheet.back && (<>
           {/* fold arrow */}
           <line
             x1={PAD_X * 2 + PAGE_W * 2 + GAP + 2}
             y1={SHEET_H / 2}
             x2={PAD_X * 2 + PAGE_W * 2 + GAP + 22}
             y2={SHEET_H / 2}
-            stroke="#cbd5e1"
+            stroke="hsl(var(--muted-foreground))"
             strokeWidth="1.5"
-            markerEnd="url(#arr)"
           />
           <text
             x={PAD_X * 2 + PAGE_W * 2 + GAP + 12}
             y={SHEET_H / 2 - 3}
             textAnchor="middle"
-            fontSize="7"
-            fill="#94a3b8"
+            fontSize="9"
+            fill="hsl(var(--muted-foreground))"
             fontFamily="sans-serif"
           >
             ↔
@@ -158,20 +163,21 @@ function SheetDiagram({ sheet, sheetIdx }) {
             x={PAD_X * 3 + PAGE_W * 3 + GAP * 2 + 22}
             y="9"
             textAnchor="middle"
-            fontSize="7"
-            fill="#64748b"
+            fontSize="9"
+            fill="hsl(var(--muted-foreground))"
             fontFamily="sans-serif"
           >
-            DORSO
+            {t("Dorso")}
           </text>
           {/* back left page */}
           <g transform={`translate(${PAD_X * 2 + PAGE_W * 2 + GAP + 24}, ${PAD_Y})`}>
-            <PageRect page={backLeft} isBlank={!backLeft} />
+            <PageRect page={backLeft} />
           </g>
           {/* back right page */}
           <g transform={`translate(${PAD_X * 2 + PAGE_W * 3 + GAP * 2 + 24}, ${PAD_Y})`}>
-            <PageRect page={backRight} isBlank={!backRight} />
+            <PageRect page={backRight} />
           </g>
+          </>)}
         </svg>
       </div>
     </div>
