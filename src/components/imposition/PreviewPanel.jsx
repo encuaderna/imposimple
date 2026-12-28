@@ -63,7 +63,7 @@ export default function PreviewPanel({ imposition, marksConfig, pageSize }) {
 
             {/* Selector de cuadernillo */}
             <Select value={String(selectedSig)} onValueChange={handleSigChange}>
-              <SelectTrigger className="w-52 min-h-[44px] h-auto text-xs font-mono">
+              <SelectTrigger aria-label={t("Cuadernillos")} className="w-52 min-h-[44px] h-auto text-xs font-mono">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -229,7 +229,7 @@ function PagePill({ page }) {
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-semibold border ${
       page.isBlank
-        ? "text-muted-foreground/40 border-dashed border-muted-foreground/20 bg-transparent"
+        ? "text-muted-foreground border-dashed border-muted-foreground/20 bg-transparent"
         : "text-foreground border-border/50 bg-muted/40"
     }`}>
       {lbl(page.label)}

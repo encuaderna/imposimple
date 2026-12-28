@@ -157,7 +157,7 @@ export default function PaperPresetsPanel({ currentThickness, onApply }) {
             <div className="grid grid-cols-2 gap-2">
               <div className="col-span-2">
                 <Label className="text-base font-bold text-foreground">{t("Nombre")}</Label>
-                <Input
+                <Input aria-label={t("Nombre")}
                   value={form.name}
                   onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                   placeholder={t("Ej: Couché satinado 135")}
@@ -166,7 +166,7 @@ export default function PaperPresetsPanel({ currentThickness, onApply }) {
               </div>
               <div>
                 <Label className="text-base font-bold text-foreground">{t("Gramaje (g/m²)")}</Label>
-                <Input
+                <Input aria-label={t("Gramaje (g/m²)")}
                   type="number"
                   min={40}
                   max={400}
@@ -178,7 +178,7 @@ export default function PaperPresetsPanel({ currentThickness, onApply }) {
               </div>
               <div>
                 <Label className="text-base font-bold text-foreground">{t("Grosor (mm)")}</Label>
-                <Input
+                <Input aria-label={t("Grosor (mm)")}
                   type="number"
                   min={0.04}
                   max={0.50}
@@ -191,7 +191,7 @@ export default function PaperPresetsPanel({ currentThickness, onApply }) {
               </div>
               <div className="col-span-2">
                 <Label className="text-base font-bold text-foreground">{t("Nota (opcional)")}</Label>
-                <Input
+                <Input aria-label={t("Nota (opcional)")}
                   value={form.note}
                   onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
                   placeholder={t("Ej: Para interiores con fotos")}

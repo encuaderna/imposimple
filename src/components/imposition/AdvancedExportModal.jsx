@@ -91,7 +91,7 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
           <SECTION icon={FileText} title={t("Formato del documento")}>
             <OptionRow label={t("Tamaño de página")} description={t("Formato del pliego PDF de salida")}>
               <Select value={opts.pageFormat} onValueChange={(v) => set("pageFormat", v)}>
-                <SelectTrigger className="w-36 min-h-[44px] h-auto text-xs">
+                <SelectTrigger aria-label={t("Tamaño de página")} className="w-36 min-h-[44px] h-auto text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -105,7 +105,7 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
 
             <OptionRow label={t("Orientación")} description={t("Rotación del documento")}>
               <Select value={opts.orientation} onValueChange={(v) => set("orientation", v)}>
-                <SelectTrigger className="w-36 min-h-[44px] h-auto text-xs">
+                <SelectTrigger aria-label={t("Orientación")} className="w-36 min-h-[44px] h-auto text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -116,11 +116,11 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
             </OptionRow>
 
             <OptionRow label={t("Incluir portada de resumen")} description={t("Primera página con parámetros del proyecto")}>
-              <Switch checked={opts.includeCover} onCheckedChange={(v) => set("includeCover", v)} />
+              <Switch aria-label={t("Incluir portada de resumen")} checked={opts.includeCover} onCheckedChange={(v) => set("includeCover", v)} />
             </OptionRow>
 
             <OptionRow label={t("Incluir cara dorso (dúplex)")} description={t("Genera páginas de reverso para impresión a dos caras")}>
-              <Switch checked={opts.includeBack} onCheckedChange={(v) => set("includeBack", v)} />
+              <Switch aria-label={t("Incluir cara dorso (dúplex)")} checked={opts.includeBack} onCheckedChange={(v) => set("includeBack", v)} />
             </OptionRow>
           </SECTION>
 
@@ -136,6 +136,7 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
               ].map(({ val, label, desc }) => (
                 <button
                   key={val}
+                  aria-pressed={opts.colorMode === val}
                   onClick={() => set("colorMode", val)}
                   className={`text-left p-2.5 rounded-xl border text-xs transition-all ${
                     opts.colorMode === val
@@ -159,7 +160,7 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
               description={t("Área extra alrededor del contenido para corte de guillotina")}
             >
               <div className="w-32">
-                <Slider
+                <Slider aria-label={t("Zona de sangrado: {n} mm", { n: opts.bleedMm })}
                   min={0} max={10} step={0.5}
                   value={[opts.bleedMm]}
                   onValueChange={([v]) => set("bleedMm", v)}
@@ -177,7 +178,7 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
               label={t("Personalizar marcas para esta exportación")}
               description={t("Sobreescribe la configuración global de marcas")}
             >
-              <Switch checked={opts.useCustomMarks} onCheckedChange={(v) => set("useCustomMarks", v)} />
+              <Switch aria-label={t("Personalizar marcas para esta exportación")} checked={opts.useCustomMarks} onCheckedChange={(v) => set("useCustomMarks", v)} />
             </OptionRow>
 
             {opts.useCustomMarks ? (
@@ -195,6 +196,7 @@ export default function AdvancedExportModal({ open, onClose, onExport, exporting
                       <p className="text-sm font-medium">{t(mark.label)}</p>
                     </div>
                     <Switch
+                      aria-label={t(mark.label)}
                       checked={!!opts.marks[key]}
                       onCheckedChange={(v) => setMark(key, v)}
                       className="scale-90"

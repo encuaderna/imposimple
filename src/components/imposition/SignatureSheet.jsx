@@ -26,7 +26,7 @@ function PageCell({ page, creep, side }) {
       <span
         className={cn(
           "font-mono text-sm font-semibold relative z-10",
-          page.isBlank ? "text-muted-foreground/40 text-xs" : "text-foreground"
+          page.isBlank ? "text-muted-foreground text-xs" : "text-foreground"
         )}
       >
         {page.isBlank ? t("BLANCO") : page.label}
@@ -57,7 +57,7 @@ export default function SignatureSheet({ sheet, sheetNumber }) {
 
       {/* Frente */}
       <div className="flex gap-1 items-stretch">
-        <span className="text-xs font-mono text-muted-foreground/50 w-6 flex items-center justify-end pr-1 shrink-0">{t("F")}</span>
+        <span className="text-xs font-mono text-muted-foreground w-6 flex items-center justify-end pr-1 shrink-0">{t("F")}</span>
         <PageCell page={sheet.front.left} creep={sheet.creep} side="left" />
         <div className="w-px bg-destructive/30 shrink-0" title={t("Lomo")} />
         <PageCell page={sheet.front.right} creep={sheet.creep} side="right" />
@@ -65,7 +65,7 @@ export default function SignatureSheet({ sheet, sheetNumber }) {
 
       {/* Dorso */}
       <div className="flex gap-1 items-stretch">
-        <span className="text-xs font-mono text-muted-foreground/50 w-6 flex items-center justify-end pr-1 shrink-0">{t("D")}</span>
+        <span className="text-xs font-mono text-muted-foreground w-6 flex items-center justify-end pr-1 shrink-0">{t("D")}</span>
         <PageCell page={sheet.back?.left} creep={sheet.creep} side="left" />
         <div className="w-px bg-destructive/30 shrink-0" title={t("Lomo")} />
         <PageCell page={sheet.back?.right} creep={sheet.creep} side="right" />

@@ -165,7 +165,7 @@ function FrontPageCell({ page, isLeft, creep, position, signatureNumber }) {
         </div>
         <div className={cn(
           "text-xs font-mono mt-1",
-          isEmpty ? "text-slate-300 dark:text-slate-600" : "text-muted-foreground/60"
+          isEmpty ? "text-slate-300 dark:text-slate-600" : "text-muted-foreground"
         )}>
           {isEmpty ? t("BLANCO") : t("FRENTE {p}", { p: position })}
         </div>
@@ -173,7 +173,7 @@ function FrontPageCell({ page, isLeft, creep, position, signatureNumber }) {
 
       {/* Indicador creep en esquina */}
       {creepPx > 0 && !isEmpty && (
-        <div className="absolute bottom-2 text-xs font-mono text-primary/50" style={{ [isLeft ? "right" : "left"]: 4 }}>
+        <div className="absolute bottom-2 text-xs font-mono text-primary" style={{ [isLeft ? "right" : "left"]: 4 }}>
           ←{creep}mm
         </div>
       )}

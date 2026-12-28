@@ -109,7 +109,7 @@ export default function FoldedSheetView({ sheet, signatureNumber, totalSheets, m
       </div>
 
       {/* ── Instrucción de interacción ───────────────────────────────── */}
-      <p className="text-xs text-muted-foreground/60 font-mono">
+      <p className="text-xs text-muted-foreground font-mono">
         {flipped ? t("↩ clic para ver el frente") : t("↩ clic para ver el dorso")}
       </p>
 
@@ -197,7 +197,7 @@ function SheetFace({ face, faceLabel, creepPx, marksConfig, signatureNumber, she
       ))}
 
       {/* Etiqueta de cara */}
-      <div className="absolute bottom-2 right-3 text-xs font-mono text-muted-foreground/40 z-20">
+      <div className="absolute bottom-2 right-3 text-xs font-mono text-muted-foreground z-20">
         {faceLabel} · C{signatureNumber} H{sheetIndex + 1}
       </div>
 
@@ -248,7 +248,7 @@ function PageSlot({ page, position, creepPx, isLeft, isHovered, onHover }) {
           {page?.isBlank ? "—" : page?.label || "—"}
         </span>
         {!isEmpty && (
-          <div className="text-xs font-mono text-muted-foreground/50 mt-1">{position}</div>
+          <div className="text-xs font-mono text-muted-foreground mt-1">{position}</div>
         )}
         {isEmpty && (
           <div className="text-xs font-mono text-slate-400 dark:text-slate-500 mt-1">{t("BLANCO")}</div>
@@ -258,7 +258,7 @@ function PageSlot({ page, position, creepPx, isLeft, isHovered, onHover }) {
       {/* Indicador numérico del creep en la esquina */}
       {creepPx > 0 && !isEmpty && (
         <div className={cn(
-          "absolute text-xs font-mono text-primary/50 bottom-2",
+          "absolute text-xs font-mono text-primary bottom-2",
           isLeft ? "right-2" : "left-2"
         )}>
           ←{Math.round(creepPx / 6 * 10) / 10}mm

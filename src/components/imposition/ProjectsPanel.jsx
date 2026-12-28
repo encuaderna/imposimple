@@ -132,6 +132,7 @@ export default function ProjectsPanel({
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
             <Input
+              aria-label={t("Buscar proyectos...")}
               placeholder={t("Buscar proyectos...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -152,7 +153,7 @@ export default function ProjectsPanel({
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <FolderOpen className="w-8 h-8 text-muted-foreground/30 mb-2" />
               <p className="text-xs font-medium text-muted-foreground">{t("No hay proyectos guardados")}</p>
-              <p className="text-xs text-muted-foreground/60 mt-1">{t("Guarda tu configuración actual para reutilizarla después")}</p>
+              <p className="text-xs text-muted-foreground mt-1">{t("Guarda tu configuración actual para reutilizarla después")}</p>
             </div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-6 text-xs text-muted-foreground">
@@ -292,6 +293,7 @@ export default function ProjectsPanel({
               <Input
                 defaultValue={currentProjectName || ""}
                 onChange={(e) => setNewName(e.target.value)}
+                aria-label={t("Nombre del proyecto")}
                 placeholder={t("Mi proyecto...")}
                 className="mt-1 text-xs min-h-[44px] h-auto"
                 autoFocus
@@ -338,6 +340,7 @@ export default function ProjectsPanel({
               <Input
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
+                aria-label={t("Nuevo nombre")}
                 placeholder={t("Nuevo nombre...")}
                 className="mt-1 text-xs min-h-[44px] h-auto"
                 autoFocus

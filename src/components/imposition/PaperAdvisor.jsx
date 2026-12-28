@@ -55,7 +55,7 @@ export default function PaperAdvisor({ bindingMethod, totalPages, pagesPerSignat
             <div className="space-y-1.5">
               {rec.suggestions.map((s, i) => (
                 <div key={s.id} className="flex items-start gap-2 bg-background/60 rounded-lg p-2 border border-border/30">
-                  <span className="text-xs font-bold font-mono text-muted-foreground/60 mt-0.5 w-3 shrink-0">{i + 1}.</span>
+                  <span className="text-xs font-bold font-mono text-muted-foreground mt-0.5 w-3 shrink-0">{i + 1}.</span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-sm font-bold">{t(s.type)}</span>

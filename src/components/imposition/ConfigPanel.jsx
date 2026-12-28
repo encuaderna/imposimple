@@ -106,7 +106,7 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
         <Collapsible open={expandedSections.pdf} onOpenChange={() => toggleSection("pdf")} className="space-y-0">
           <Card className="border-primary/30 bg-primary/5 rounded-b-none">
             <CollapsibleTrigger asChild>
-              <CardHeader className="pb-3 cursor-pointer hover:bg-primary/10 transition-colors">
+              <CardHeader role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} className="pb-3 cursor-pointer hover:bg-primary/10 transition-colors">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-sm font-medium flex items-center gap-2 text-primary">
                     <Upload className="w-4 h-4" />
@@ -138,7 +138,7 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
         <Collapsible open={expandedSections.documento} onOpenChange={() => toggleSection("documento")} className="space-y-0">
           <Card className="border-border/50 rounded-b-none">
             <CollapsibleTrigger asChild>
-              <CardHeader className="pb-3 cursor-pointer hover:bg-muted/50 transition-colors">
+              <CardHeader role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} className="pb-3 cursor-pointer hover:bg-muted/50 transition-colors">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
                     <BookOpen className="w-4 h-4" />
@@ -154,7 +154,7 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
         <CardContent className="space-y-4">
           <div>
             <Label className="text-base font-bold text-foreground">{t("Nombre del proyecto")}</Label>
-            <Input
+            <Input aria-label={t("Nombre del proyecto")}
               value={config.name || ""}
               onChange={(e) => update("name", e.target.value)}
               placeholder={t("Mi libro…")}
@@ -166,7 +166,7 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
               {t("Total de páginas")}
               <InfoTip text={t("Cuenta el total de páginas de tu documento. Si tu libro tiene 128 páginas, escribe 128. El sistema añadirá páginas en blanco automáticamente si es necesario.")} />
             </Label>
-            <Input
+            <Input aria-label={t("Total de páginas")}
               type="number"
               min={4}
               value={config.totalPages || ""}
@@ -198,7 +198,7 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
               <InfoTip text={t("«Doble cara» imprime por los dos lados de la hoja (más económico). «Una cara» solo imprime por un lado.")} />
             </Label>
             <Select value={config.printSides || "double"} onValueChange={(v) => update("printSides", v)}>
-              <SelectTrigger className="mt-1 bg-background/50 text-sm">
+              <SelectTrigger aria-label={t("Tipo de impresión")} className="mt-1 bg-background/50 text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -218,7 +218,7 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
               </Label>
               <p className="text-xs text-muted-foreground">{t("Girar por el lado largo")}</p>
             </div>
-            <Switch
+            <Switch aria-label={t("Rotación alterna")}
               checked={config.alternatePage || false}
               onCheckedChange={(v) => update("alternatePage", v)}
             />
@@ -241,7 +241,7 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
               <InfoTip text={t("Este es el tamaño de cada página de tu libro (no de la hoja donde se imprime). Por ejemplo, un libro de bolsillo suele ser A5.")} />
             </Label>
             <Select value={config.pageSize} onValueChange={(v) => update("pageSize", v)}>
-              <SelectTrigger className="mt-1 bg-background/50 font-mono text-sm">
+              <SelectTrigger aria-label={t("Formato del papel")} className="mt-1 bg-background/50 font-mono text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -260,11 +260,11 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label className="text-base font-bold text-foreground">{t("Ancho (mm)")}</Label>
-                <Input type="number" min={50} value={config.customWidth || ""} onChange={(e) => update("customWidth", parseFloat(e.target.value))} className="mt-1 bg-background/50 font-mono text-sm" />
+                <Input aria-label={t("Ancho (mm)")} type="number" min={50} value={config.customWidth || ""} onChange={(e) => update("customWidth", parseFloat(e.target.value))} className="mt-1 bg-background/50 font-mono text-sm" />
               </div>
               <div>
                 <Label className="text-base font-bold text-foreground">{t("Alto (mm)")}</Label>
-                <Input type="number" min={50} value={config.customHeight || ""} onChange={(e) => update("customHeight", parseFloat(e.target.value))} className="mt-1 bg-background/50 font-mono text-sm" />
+                <Input aria-label={t("Alto (mm)")} type="number" min={50} value={config.customHeight || ""} onChange={(e) => update("customHeight", parseFloat(e.target.value))} className="mt-1 bg-background/50 font-mono text-sm" />
               </div>
             </div>
           )}
@@ -289,7 +289,7 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
               <InfoTip text={t("Define cuántas páginas caben en cada hoja física. Cuarto (4 págs/cara) es el estándar más común. Octavo cabe el doble pero el papel se dobla más veces.")} />
             </Label>
             <Select value={config.pageFormat || "quarto"} onValueChange={(v) => update("pageFormat", v)}>
-              <SelectTrigger className="mt-1 bg-background/50 text-sm">
+              <SelectTrigger aria-label={t("Formato de imposición")} className="mt-1 bg-background/50 text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -312,7 +312,7 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
               <InfoTip text={t("Pliegos estándar usa los controles de páginas por cuadernillo. Pliegos personalizados te permite definir exactamente cuántas hojas físicas tiene cada plica.")} />
             </Label>
             <Select value={config.signatureMode || "standard"} onValueChange={(v) => update("signatureMode", v)}>
-              <SelectTrigger className="mt-1 bg-background/50 text-sm">
+              <SelectTrigger aria-label={t("Modo de pliegos")} className="mt-1 bg-background/50 text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -329,7 +329,7 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
                 <InfoTip text={t("Un cuadernillo es un grupo de hojas dobladas juntas. Con 16 páginas por cuadernillo, un libro de 128 páginas se divide en 8 cuadernillos numerados del 1 al 8.")} />
               </Label>
               <Select value={String(config.pagesPerSignature)} onValueChange={(v) => update("pagesPerSignature", parseInt(v))}>
-                <SelectTrigger className="mt-1 bg-background/50 font-mono text-sm">
+                <SelectTrigger aria-label={t("Páginas por cuadernillo")} className="mt-1 bg-background/50 font-mono text-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -347,7 +347,7 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
                 {t("Hojas por plica")}
                 <InfoTip text={t("La longitud de un pliego es el número de hojas físicas por cuadernillo. Para folio: cada hoja = 1 pliegue. Cuarto: 2 pliegues/hoja. Octavo: 4 pliegues/hoja. Se recomienda no más de 1 hoja para octavo.")} />
               </Label>
-              <Input
+              <Input aria-label={t("Hojas por plica")}
                 type="number"
                 min={1}
                 max={16}
@@ -377,7 +377,7 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
             <InfoTip text={t("Cómo se van a unir los cuadernillos entre sí para formar el libro.")} />
           </Label>
           <Select value={config.bindingMethod} onValueChange={(v) => update("bindingMethod", v)}>
-            <SelectTrigger className="bg-background/50 text-sm">
+            <SelectTrigger aria-label={t("Método de encuadernación")} className="bg-background/50 text-sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -447,7 +447,7 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
               </Label>
               <span className="text-xs font-mono text-primary">{config.paperThickness} mm</span>
             </div>
-            <Slider
+            <Slider aria-label={t("Grosor del papel")}
               value={[config.paperThickness * 100]}
               onValueChange={([v]) => update("paperThickness", v / 100)}
               min={3}
@@ -466,7 +466,7 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
               <Label className="text-base font-bold text-foreground">{t("Factor de acumulación")}</Label>
               <span className="text-xs font-mono text-primary">{config.creepFactor}</span>
             </div>
-            <Slider
+            <Slider aria-label={t("Factor de acumulación")}
               value={[config.creepFactor * 100]}
               onValueChange={([v]) => update("creepFactor", v / 100)}
               min={50}
@@ -479,11 +479,11 @@ export default function ConfigPanel({ config, onConfigChange, pdfFile, onPdfChan
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label className="text-base font-bold text-foreground">{t("Blancos al inicio")}</Label>
-              <Input type="number" min={0} max={8} value={config.blankPagesStart} onChange={(e) => update("blankPagesStart", parseInt(e.target.value) || 0)} className="mt-1 bg-background/50 font-mono text-sm" />
+              <Input aria-label={t("Blancos al inicio")} type="number" min={0} max={8} value={config.blankPagesStart} onChange={(e) => update("blankPagesStart", parseInt(e.target.value) || 0)} className="mt-1 bg-background/50 font-mono text-sm" />
             </div>
             <div>
               <Label className="text-base font-bold text-foreground">{t("Blancos al final")}</Label>
-              <Input type="number" min={0} max={8} value={config.blankPagesEnd} onChange={(e) => update("blankPagesEnd", parseInt(e.target.value) || 0)} className="mt-1 bg-background/50 font-mono text-sm" />
+              <Input aria-label={t("Blancos al final")} type="number" min={0} max={8} value={config.blankPagesEnd} onChange={(e) => update("blankPagesEnd", parseInt(e.target.value) || 0)} className="mt-1 bg-background/50 font-mono text-sm" />
             </div>
           </div>
         </CardContent>

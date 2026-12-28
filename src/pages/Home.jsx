@@ -168,7 +168,7 @@ export default function Home() {
         exportingPrepress={exportingPrepress}
       />
 
-      <div className="max-w-screen-2xl mx-auto px-4 md:px-6 py-6">
+      <main className="max-w-screen-2xl mx-auto px-4 md:px-6 py-6">
         <ProgressBar currentStep={progressStep} />
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 pb-20 md:pb-6">
@@ -303,7 +303,7 @@ export default function Home() {
             )}
           </section>
         </div>
-      </div>
+      </main>
 
       {/* Mobile Bottom Navigation */}
       <MobileBottomNav activeTab={mobileTab} onTabChange={setMobileTab} />

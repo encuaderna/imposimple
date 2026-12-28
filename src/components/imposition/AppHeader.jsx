@@ -21,7 +21,7 @@ export default function AppHeader({
         <div className="flex items-center gap-2 mr-auto min-w-0">
           <BookOpen className="w-8 h-8 text-primary shrink-0" aria-hidden="true" />
           <div className="min-w-0">
-            <p className="text-lg font-bold leading-tight">ImpoSimple</p>
+            <h1 className="text-lg font-bold leading-tight">ImpoSimple</h1>
             <p className="text-sm text-muted-foreground leading-tight hidden sm:block">{t("Cuadernillos para imprimir y encuadernar")}</p>
           </div>
         </div>

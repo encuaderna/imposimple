@@ -1,3 +1,4 @@
+import { t, fecha } from "@/lib/i18n";
 import { useState, useCallback } from "react";
 
 const STORAGE_KEY = "imposition_projects";
@@ -18,7 +19,7 @@ export function useProjects() {
   const [projects, setProjects] = useState(load);
 
   const saveProject = useCallback((name, config, imposition, summary, marksConfig) => {
-    const projectName = name || `Proyecto ${new Date().toLocaleDateString("es-ES")}`;
+    const projectName = name || `${t("Proyecto sin nombre")} ${fecha(new Date())}`;
     const existing = load();
     const idx = existing.findIndex((p) => p.name === projectName);
     const entry = {

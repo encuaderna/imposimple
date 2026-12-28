@@ -43,6 +43,8 @@ export default function MarksConfigTable({ marksConfig, onMarksChange }) {
                 </p>
               </div>
               <Switch
+                aria-label={t(mark.label)}
+                onClick={(e) => e.stopPropagation()}
                 checked={marksConfig[key] || false}
                 onCheckedChange={() => toggle(key)}
                 className="ml-3"

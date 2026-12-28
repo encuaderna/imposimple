@@ -44,6 +44,7 @@ export default function ProfileManager({ config, onLoad, profiles, onSave, onRem
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
+            aria-label={t("Nombre del perfil…")}
             placeholder={t("Nombre del perfil…")}
             className="text-base bg-background h-11"
             onKeyDown={(e) => e.key === "Enter" && handleSave()}
